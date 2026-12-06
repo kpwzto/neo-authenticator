@@ -14,6 +14,19 @@
 - Hai giao diện: Neon và Kính mờ.
 - Ghim, sửa, xóa, tìm kiếm; ẩn mã cho đến khi chạm.
 
+## Ảnh chụp
+
+Dữ liệu trong ảnh là tài khoản mẫu.
+
+| | Màn hình chính | Cài đặt | Khóa ứng dụng |
+|---|---|---|---|
+| **Neon** | <img src="docs/screenshots/neon-home.jpg" width="220" alt="Màn hình chính, giao diện Neon"> | <img src="docs/screenshots/neon-settings.jpg" width="220" alt="Cài đặt, giao diện Neon"> | <img src="docs/screenshots/neon-lock.jpg" width="220" alt="Ứng dụng đang khóa, giao diện Neon"> |
+| **Kính mờ** | <img src="docs/screenshots/glass-home.jpg" width="220" alt="Màn hình chính, giao diện Kính mờ"> | <img src="docs/screenshots/glass-settings.jpg" width="220" alt="Cài đặt khóa Face ID, giao diện Kính mờ"> | <img src="docs/screenshots/glass-lock.jpg" width="220" alt="Ứng dụng đang khóa, giao diện Kính mờ"> |
+
+| Nhập tay khóa bí mật | Dán liên kết `otpauth://` | Chọn ảnh mã QR |
+|---|---|---|
+| <img src="docs/screenshots/add-manual.jpg" width="220" alt="Thêm tài khoản bằng cách nhập tay"> | <img src="docs/screenshots/add-links.jpg" width="220" alt="Thêm nhiều tài khoản từ liên kết"> | <img src="docs/screenshots/add-qr-image.jpg" width="220" alt="Thêm tài khoản từ ảnh mã QR"> |
+
 ## Dựng
 
 Cần Flutter 3.32, Xcode (iOS, macOS) và Android Studio hoặc Android SDK (Android). Không cần cấu hình gì thêm: lần chạy `make` đầu tiên tự tạo cấu hình riêng của máy.
