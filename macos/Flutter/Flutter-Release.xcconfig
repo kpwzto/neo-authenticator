@@ -1,0 +1,5 @@
+#include "ephemeral/Flutter-Generated.xcconfig"
+
+// Xcode 27's lipo rejects the multi-arch check in Flutter 3.32 ("-verify_arch requires
+// exactly one input file"). Build for the host architecture only.
+ONLY_ACTIVE_ARCH = YES

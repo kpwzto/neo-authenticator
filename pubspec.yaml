@@ -1,0 +1,51 @@
+name: authenticator_app
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.8
+  pointycastle: ^4.0.0
+  path_provider: ^2.1.5
+  flutter_secure_storage: ^10.3.4
+  http: ^1.6.0
+  url_launcher: ^6.3.2
+  file_selector: ^1.0.4
+  desktop_drop: ^0.8.4
+  shared_preferences: ^2.5.3
+  zxing2: ^0.2.4
+  image: ^4.13.1
+  mobile_scanner: ">=7.0.0 <7.1.0"
+  path: ^1.9.1
+  ffi: ^2.2.0
+  share_plus: ^12.0.2
+  image_picker: ^1.2.1
+  local_auth: ^2.3.0
+  local_auth_android: ^1.0.52
+  local_auth_darwin: ^1.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Inter 4.1 (SIL Open Font License, assets/fonts/Inter-LICENSE.txt) for the glass look.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700

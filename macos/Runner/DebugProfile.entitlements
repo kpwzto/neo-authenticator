@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<!-- Google Drive API and OAuth token exchange -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- Loopback listener on 127.0.0.1 for the OAuth redirect -->
+	<key>com.apple.security.network.server</key>
+	<true/>
+	<!-- Import / export backups through the open and save panels -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- Scan QR codes with the camera -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+</dict>
+</plist>

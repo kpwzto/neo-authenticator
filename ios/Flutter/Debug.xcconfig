@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+
+// Xcode 27's lipo rejects the multi-arch check in Flutter 3.32 ("-verify_arch requires
+// exactly one input file"). Apple-silicon simulators only need arm64.
+ARCHS[sdk=iphonesimulator*] = arm64
