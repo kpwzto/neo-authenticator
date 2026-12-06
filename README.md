@@ -4,6 +4,18 @@
 
 Ứng dụng mã xác thực hai lớp (TOTP / HOTP) cho iOS, Android, macOS và Windows, viết bằng Flutter. Mã nằm trong két mã hóa ngay trên máy; không có máy chủ, không tài khoản, không quảng cáo. Đồng bộ giữa các máy là tùy chọn, đi qua Google Drive của chính người dùng và được mã hóa đầu cuối.
 
+## Tải về
+
+**macOS:** [NeoAuthenticator-1.0.0.dmg](https://github.com/kpwzto/neo-authenticator/releases/download/v1.0.0/NeoAuthenticator-1.0.0.dmg) (12,6 MB, macOS 12 trở lên, Mac Apple Silicon). Các bản khác xem ở trang [Releases](https://github.com/kpwzto/neo-authenticator/releases/latest).
+
+Mở dmg, kéo **Neo Authenticator** vào Applications. Bản này chưa được Apple công chứng, nên lần mở đầu macOS sẽ chặn: vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, bấm **Vẫn mở**. Hoặc chạy:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Neo Authenticator.app"
+```
+
+iOS, Android và Windows: dựng từ mã nguồn, xem [Dựng](#dựng).
+
 ## Tính năng
 
 - Thêm tài khoản bằng camera, ảnh chụp mã QR, liên kết `otpauth://` hoặc nhập tay khóa bí mật.
