@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neo Authenticator – Chính sách quyền riêng tư</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+/*
+VOICE: formal, calm, a well-set policy memo
+IDEA: a printed policy leaflet that comes in the box
+PICTURE: a short summary table up front: what is stored where, what leaves the device
+COLOUR and TYPE: white and ink, prussian accent for links; Literata throughout
+LAYOUT: one readable column, language links at top, VI then EN
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#4a5160,#a3a9b6);--line:light-dark(#dfe2e8,#2a2f3a);--acc:light-dark(#0b4f8a,#7fb6ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px) 64px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.08;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:600;margin:44px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:17px;font-weight:600;margin:24px 0 4px}
+p,li{max-width:68ch}
+.meta{color:var(--mute);font-size:15px;margin:0 0 22px}
+.langs{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-bottom:26px}
+a{color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0 6px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute)}
+td:first-child{font-weight:600;width:34%}
+ul{padding-left:22px}
+li{margin:4px 0}
+footer{margin-top:48px;color:var(--mute);font-size:14px}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}td:first-child{width:40%}}
+</style>
+</head>
+<body>
+<main>
+<h1>Chính sách quyền riêng tư của Neo Authenticator</h1>
+<p class="meta">Có hiệu lực từ ngày 6 tháng 12 năm 2026 · Áp dụng cho ứng dụng Neo Authenticator trên Android, iOS, macOS và Windows</p>
+<nav class="langs"><a href="#vi">Tiếng Việt</a><a href="#en">English</a></nav>
+
+<section id="vi">
+<p>Neo Authenticator tạo mã xác thực hai lớp (TOTP, HOTP) ngay trên thiết bị của bạn. Ứng dụng không có máy chủ riêng, không yêu cầu tạo tài khoản, không chứa quảng cáo, không dùng công cụ phân tích hay theo dõi. Nhà phát triển không thu thập và không nhận được bất kỳ dữ liệu nào của bạn.</p>
+
+<table>
+<thead><tr><th>Dữ liệu</th><th>Lưu ở đâu, đi đâu</th></tr></thead>
+<tbody>
+<tr><td>Tài khoản và khóa bí mật</td><td>Chỉ trên thiết bị, trong một tệp mã hóa AES-256-GCM. Chỉ rời máy khi bạn tự xuất bản sao hoặc bật đồng bộ Google Drive.</td></tr>
+<tr><td>Hình ảnh từ camera</td><td>Chỉ dùng để đọc mã QR, xử lý ngay trên máy, không lưu và không gửi đi.</td></tr>
+<tr><td>Ảnh hoặc tệp bạn chọn</td><td>Chỉ đọc khi bạn chọn ảnh mã QR hoặc tệp bản sao để nhập.</td></tr>
+<tr><td>Bản đồng bộ Google Drive (tùy chọn)</td><td>Mã hóa bằng mật khẩu đồng bộ của bạn trước khi tải lên Google Drive của chính bạn. Google không đọc được nội dung.</td></tr>
+</tbody>
+</table>
+
+<h2>1. Dữ liệu lưu trên thiết bị</h2>
+<p>Danh sách tài khoản (tên nhà phát hành, tên tài khoản, khóa bí mật, thuật toán, số chữ số, chu kỳ) và cài đặt được lưu trong một tệp két đã mã hóa. Khóa mã hóa nằm trong Android Keystore hoặc Keychain của Apple, hoặc được tạo từ mật khẩu két bạn đặt (PBKDF2-SHA-256, 600 000 vòng). Trên Android, ứng dụng tắt sao lưu đám mây và chuyển dữ liệu sang máy mới của hệ điều hành, để khóa bí mật không bị sao chép đi ngoài ý muốn.</p>
+
+<h2>2. Quyền ứng dụng sử dụng</h2>
+<ul>
+<li><strong>Camera:</strong> chỉ để quét mã QR khi bạn mở màn hình quét. Hình ảnh không được lưu hay gửi đi.</li>
+<li><strong>Internet:</strong> chỉ dùng cho đồng bộ Google Drive khi bạn bật tính năng này.</li>
+</ul>
+
+<h2>3. Đồng bộ Google Drive (tùy chọn)</h2>
+<p>Khi bạn kết nối Google Drive, ứng dụng đăng nhập bằng Google OAuth và chỉ xin quyền <code>drive.file</code>: ứng dụng chỉ thấy tệp do chính nó tạo (<code>authenticator-sync.json</code>), không thấy các tệp khác trong Drive của bạn. Trước khi tải lên, két được mã hóa bằng mật khẩu đồng bộ (PBKDF2 600 000 vòng + AES-256-GCM); mật khẩu này không bao giờ rời thiết bị. Mã truy cập Google được lưu trong két đã mã hóa.</p>
+<p>Việc ứng dụng sử dụng và chuyển thông tin nhận được từ API của Google tuân thủ <a href="https://developers.google.com/terms/api-services-user-data-policy">Chính sách dữ liệu người dùng của các dịch vụ API Google</a>, bao gồm các yêu cầu Sử dụng hạn chế (Limited Use). Dữ liệu từ Google Drive chỉ dùng để đồng bộ két giữa các thiết bị của bạn, không chia sẻ cho bên nào khác và không dùng cho quảng cáo.</p>
+<p>Bạn có thể ngắt kết nối bất cứ lúc nào trong ứng dụng, xóa bản sao trên Drive bằng nút "Xóa bản trên Drive", hoặc thu hồi quyền tại <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>4. Xuất và nhập bản sao</h2>
+<p>Bản sao chỉ được tạo khi bạn yêu cầu: tệp mã hóa bằng mật khẩu bạn đặt, hoặc mã QR hiện trên màn hình để thiết bị khác quét. Mã QR chứa khóa bí mật chưa mã hóa, vì vậy ứng dụng yêu cầu nhập mật khẩu két (nếu có) trước khi hiện. Bạn tự quyết định lưu tệp ở đâu.</p>
+
+<h2>5. Chia sẻ dữ liệu</h2>
+<p>Nhà phát triển không bán, không chia sẻ và không có quyền truy cập dữ liệu của bạn. Dữ liệu chỉ đến Google Drive khi bạn bật đồng bộ, và khi đó đã được mã hóa.</p>
+
+<h2>6. Xóa dữ liệu</h2>
+<p>Gỡ ứng dụng sẽ xóa toàn bộ dữ liệu trên thiết bị. Bản trên Google Drive có thể xóa ngay trong ứng dụng hoặc trực tiếp trong Google Drive. Vì nhà phát triển không lưu dữ liệu nào, không có dữ liệu nào khác cần yêu cầu xóa.</p>
+
+<h2>7. Trẻ em</h2>
+<p>Ứng dụng không hướng tới trẻ em dưới 13 tuổi và không cố ý thu thập dữ liệu của trẻ em.</p>
+
+<h2>8. Thay đổi và liên hệ</h2>
+<p>Khi chính sách thay đổi, ngày hiệu lực ở đầu trang sẽ được cập nhật. Mọi câu hỏi xin gửi tới địa chỉ email nhà phát triển ghi trên trang ứng dụng Neo Authenticator trên Google Play.</p>
+</section>
+
+<section id="en">
+<h2 style="font-size:30px;border-top:2px solid var(--ink)">Privacy Policy (English)</h2>
+<p class="meta">Effective 6 December 2026 · Applies to Neo Authenticator on Android, iOS, macOS and Windows</p>
+<p>Neo Authenticator generates two-step verification codes (TOTP, HOTP) on your device. It has no servers of its own, requires no account, shows no ads and uses no analytics or tracking. The developer does not collect or receive any of your data.</p>
+
+<h3>Data stored on your device</h3>
+<p>Your accounts (issuer, account name, secret key, algorithm, digits, period) and settings are kept in an encrypted vault file (AES-256-GCM). The key lives in the Android Keystore or Apple Keychain, or is derived from a vault passphrase you set (PBKDF2-SHA-256, 600,000 rounds). On Android, cloud backup and device-transfer of app data are turned off so secrets are not copied off the device unintentionally.</p>
+
+<h3>Permissions</h3>
+<ul>
+<li><strong>Camera:</strong> only to scan QR codes while the scanner is open. Frames are processed on the device and never stored or sent.</li>
+<li><strong>Internet:</strong> only for optional Google Drive sync.</li>
+</ul>
+
+<h3>Optional Google Drive sync</h3>
+<p>If you connect Google Drive, the app signs in with Google OAuth and requests only the <code>drive.file</code> scope, so it can see only the file it creates (<code>authenticator-sync.json</code>). The vault is encrypted with your sync password (PBKDF2, 600,000 rounds, then AES-256-GCM) before upload; the password never leaves your device. Google access tokens are stored inside the encrypted vault.</p>
+<p>Neo Authenticator's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Drive data is used only to sync your vault between your own devices, is not shared with anyone, and is not used for advertising.</p>
+<p>You can disconnect at any time in the app, delete the Drive copy with the "Xóa bản trên Drive" (delete copy on Drive) button, or revoke access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h3>Export and import</h3>
+<p>Copies are made only when you ask: a file encrypted with a password you choose, or QR codes shown on screen for another device to scan. Because QR codes contain unencrypted secrets, the app asks for your vault passphrase (if set) before showing them.</p>
+
+<h3>Sharing, deletion, children</h3>
+<p>The developer does not sell, share or have access to your data. Uninstalling the app deletes all data on the device; the Drive copy can be deleted from the app or from Google Drive. The app is not directed at children under 13.</p>
+
+<h3>Changes and contact</h3>
+<p>If this policy changes, the effective date above will be updated. Questions: please use the developer email address shown on the Neo Authenticator page on Google Play.</p>
+</section>
+
+<footer>Neo Authenticator · Chính sách quyền riêng tư / Privacy Policy</footer>
+</main>
+</body>
+</html>
