@@ -1,4 +1,4 @@
-.PHONY: help setup android-env oauth spm icons watch prod dmg prod-windows ios-sim ios apk aab android test analyze
+.PHONY: help setup android-env oauth spm icons watch prod dmg prod-windows ios-sim ios ipa apk aab android test analyze
 
 DEFINES = --dart-define-from-file=build/oauth-defines.json
 
@@ -17,6 +17,7 @@ help:
 	@echo "make prod-windows   dựng bản Windows release (chạy trên Windows)"
 	@echo "make ios-sim        chạy bản iPhone trên iOS Simulator đang mở (debug)"
 	@echo "make ios            dựng bản iOS release (cần Team ký mã trong Xcode)"
+	@echo "make ipa            dựng và ký tệp .ipa cho App Store (cần tài khoản Apple Developer Program)"
 	@echo "make android        chạy bản Android trên máy/emulator đang kết nối (debug)"
 	@echo "make apk            dựng APK Android release (build/app/outputs/flutter-apk/)"
 	@echo "make aab            dựng gói .aab cho Google Play (cần android/key.properties)"
@@ -81,6 +82,12 @@ ios-sim: oauth
 
 ios: oauth
 	flutter build ios --release $(DEFINES)
+
+# Signs with the team set in Xcode (Runner → Signing & Capabilities) and writes
+# build/ios/ipa/*.ipa, ready for Transporter or `xcrun altool --upload-app`.
+ipa: oauth
+	flutter build ipa --release --export-options-plist=ios/ExportOptions.plist $(DEFINES)
+	@echo "→ build/ios/ipa/"
 
 android: android-env oauth
 	flutter run -d android $(DEFINES)

@@ -39,11 +39,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Face ID dùng để mở khóa Neo Authenticator khi bạn bật khóa ứng dụng.</string>
+	<string>Face ID unlocks Neo Authenticator when you turn on app lock.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera dùng để quét mã QR khi thêm tài khoản.</string>
+	<string>The camera scans QR codes when you add an account.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Chọn ảnh có mã QR để thêm tài khoản.</string>
+	<string>Choose images that contain QR codes to add accounts.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

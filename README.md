@@ -40,6 +40,7 @@ make test    # kiểm thử
 
 make ios-sim # iPhone: chạy trên iOS Simulator đang mở
 make ios     # iPhone: bản release (cần chọn Team ký mã trong Xcode, ios/Runner.xcworkspace)
+make ipa     # iPhone: tệp .ipa đã ký cho App Store (cần Apple Developer Program, xem store/app-store.md)
 make android # Android: chạy trên máy/emulator đang kết nối
 make apk     # Android: build/app/outputs/flutter-apk/app-release.apk
 make aab     # Android: gói .aab cho Google Play, ký bằng upload key (android/key.properties)
