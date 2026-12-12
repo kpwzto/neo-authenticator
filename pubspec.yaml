@@ -28,6 +28,8 @@ dependencies:
   local_auth: ^2.3.0
   local_auth_android: ^1.0.52
   local_auth_darwin: ^1.6.0
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:

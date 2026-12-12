@@ -5,6 +5,7 @@ import 'merge.dart';
 import 'models.dart';
 import 'otp.dart';
 import 'vault_codec.dart';
+import '../l10n/l10n.dart';
 
 /// The file on Drive could not be opened with the passwords tried.
 class SyncPasswordError extends AppError {
@@ -49,11 +50,11 @@ Future<VaultData> openRemote(String raw, List<String> passwords) async {
     try {
       return parseVault(await decryptBackup(raw, password));
     } on AppError catch (error) {
-      if (!error.message.startsWith('Mật khẩu')) rethrow;
+      if (error.message != tr('Mật khẩu không đúng hoặc tệp đã hỏng.')) rethrow;
     }
   }
-  throw const SyncPasswordError(
-    'Mật khẩu đồng bộ không mở được bản trên Google Drive. Có thể mật khẩu đã được đổi ở máy khác.',
+  throw SyncPasswordError(
+    tr('Mật khẩu đồng bộ không mở được bản trên Google Drive. Có thể mật khẩu đã được đổi ở máy khác.'),
   );
 }
 

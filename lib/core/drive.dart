@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'crypto/aes_gcm.dart';
 import 'otp.dart' show AppError;
 import 'sync.dart';
+import '../l10n/l10n.dart';
 
 /// Google Drive sync transport — port of `gdrive.rs`.
 ///
@@ -31,7 +32,7 @@ const syncFileName = 'authenticator-sync.json';
 const _loginTimeout = Duration(seconds: 300);
 const _maxFile = 5000000;
 
-const _expired = 'Phiên Google Drive đã hết hạn hoặc bị thu hồi. Hãy ngắt kết nối rồi kết nối lại.';
+String get _expired => tr('Phiên Google Drive đã hết hạn hoặc bị thu hồi. Hãy ngắt kết nối rồi kết nối lại.');
 
 class DriveLink {
   const DriveLink({required this.refreshToken, required this.email});
@@ -69,7 +70,7 @@ _Credentials? _credentials() {
 _Credentials _requireCredentials([String? testClientId]) {
   final creds = testClientId != null ? _Credentials(testClientId, null) : _credentials();
   if (creds == null) {
-    throw const AppError('Bản dựng này chưa có Google OAuth client. Đặt tệp google-oauth.json rồi dựng lại ứng dụng.');
+    throw AppError(tr('Bản dựng này chưa có Google OAuth client. Đặt tệp google-oauth.json rồi dựng lại ứng dụng.'));
   }
   return creds;
 }
@@ -124,7 +125,7 @@ class DriveClient {
     try {
       return await request().timeout(_timeout);
     } catch (_) {
-      throw const AppError('Không kết nối được Google Drive. Kiểm tra mạng rồi thử lại.');
+      throw AppError(tr('Không kết nối được Google Drive. Kiểm tra mạng rồi thử lại.'));
     }
   }
 
@@ -146,9 +147,9 @@ class DriveClient {
         }
       }
     } catch (_) {}
-    detail ??= response.reasonPhrase ?? 'lỗi không rõ';
-    if (status == 401 || body.contains('invalid_grant')) throw const AppError(_expired);
-    throw AppError('Google Drive trả lỗi $status: $detail');
+    detail ??= response.reasonPhrase ?? tr('lỗi không rõ');
+    if (status == 401 || body.contains('invalid_grant')) throw AppError(_expired);
+    throw AppError(tr('Google Drive trả lỗi {0}: {1}', [status, detail]));
   }
 
   Map<String, Object?> _json(http.Response response, String error) {
@@ -162,7 +163,7 @@ class DriveClient {
   Future<String> _accessToken(String refresh) async {
     final cached = _cached(refresh);
     if (cached != null) return cached;
-    if (refresh.trim().isEmpty) throw const AppError(_expired);
+    if (refresh.trim().isEmpty) throw AppError(_expired);
     final creds = _requireCredentials(testClientId);
     final form = {
       'client_id': creds.id,
@@ -171,9 +172,9 @@ class DriveClient {
       if (creds.secret != null) 'client_secret': creds.secret!,
     };
     final response = _ensureOk(await _send(() => _http.post(Uri.parse(_tokenUrl), headers: _headers, body: form)));
-    final token = _json(response, 'Phản hồi đăng nhập Google không hợp lệ.');
+    final token = _json(response, tr('Phản hồi đăng nhập Google không hợp lệ.'));
     final access = token['access_token'];
-    if (access is! String) throw const AppError('Phản hồi đăng nhập Google không hợp lệ.');
+    if (access is! String) throw AppError(tr('Phản hồi đăng nhập Google không hợp lệ.'));
     _remember(refresh, access, (token['expires_in'] as num?)?.toInt() ?? 3600);
     return access;
   }
@@ -191,12 +192,12 @@ class DriveClient {
       },
     );
     final response = _ensureOk(await _send(() => _http.get(uri, headers: _auth(access))));
-    final list = _json(response, 'Danh sách tệp Google Drive không hợp lệ.');
+    final list = _json(response, tr('Danh sách tệp Google Drive không hợp lệ.'));
     final files = list['files'];
-    if (files is! List) throw const AppError('Danh sách tệp Google Drive không hợp lệ.');
+    if (files is! List) throw AppError(tr('Danh sách tệp Google Drive không hợp lệ.'));
     if (files.isEmpty) return null;
     final id = (files.first as Map)['id'];
-    if (id is! String) throw const AppError('Danh sách tệp Google Drive không hợp lệ.');
+    if (id is! String) throw AppError(tr('Danh sách tệp Google Drive không hợp lệ.'));
     return id;
   }
 
@@ -213,11 +214,11 @@ class DriveClient {
       ),
     );
     final bytes = response.bodyBytes;
-    if (bytes.length > _maxFile) throw const AppError('Tệp đồng bộ trên Google Drive quá lớn.');
+    if (bytes.length > _maxFile) throw AppError(tr('Tệp đồng bộ trên Google Drive quá lớn.'));
     try {
       return utf8.decode(bytes);
     } catch (_) {
-      throw const AppError('Tệp đồng bộ trên Google Drive bị hỏng.');
+      throw AppError(tr('Tệp đồng bộ trên Google Drive bị hỏng.'));
     }
   }
 
@@ -238,8 +239,8 @@ class DriveClient {
 
   // --- OAuth loopback ----------------------------------------------------------
 
-  static const _pageOk = 'Đã kết nối Google Drive. Bạn có thể đóng thẻ này và quay lại Neo Authenticator.';
-  static const _pageDenied = 'Chưa cấp quyền Google Drive. Bạn có thể đóng thẻ này.';
+  static String get _pageOk => tr('Đã kết nối Google Drive. Bạn có thể đóng thẻ này và quay lại Neo Authenticator.');
+  static String get _pageDenied => tr('Chưa cấp quyền Google Drive. Bạn có thể đóng thẻ này.');
 
   static Future<void> _respond(HttpRequest request, int status, String message) async {
     final body =
@@ -270,11 +271,8 @@ class DriveClient {
       }
     }
 
-    final timer = Timer(
-      _loginTimeout,
-      () => finish(const AppError('Hết thời gian chờ đăng nhập Google. Hãy thử lại.')),
-    );
-    cancelled.then((_) => finish(const AppError('Đã hủy đăng nhập Google.')));
+    final timer = Timer(_loginTimeout, () => finish(AppError(tr('Hết thời gian chờ đăng nhập Google. Hãy thử lại.'))));
+    cancelled.then((_) => finish(AppError(tr('Đã hủy đăng nhập Google.'))));
 
     server.listen((request) async {
       if (result.isCompleted) {
@@ -296,7 +294,9 @@ class DriveClient {
         await _respond(request, 200, _pageDenied);
         finish(
           AppError(
-            error == 'access_denied' ? 'Bạn chưa cấp quyền truy cập Google Drive.' : 'Google từ chối đăng nhập: $error',
+            error == 'access_denied'
+                ? tr('Bạn chưa cấp quyền truy cập Google Drive.')
+                : tr('Google từ chối đăng nhập: {0}', [error]),
           ),
         );
         return;
@@ -308,7 +308,7 @@ class DriveClient {
         return;
       }
       await _respond(request, 400, _pageDenied);
-    }, onError: (_) => finish(const AppError('Không nhận được phản hồi đăng nhập.')));
+    }, onError: (_) => finish(AppError(tr('Không nhận được phản hồi đăng nhập.'))));
 
     return result.future.whenComplete(() {
       timer.cancel();
@@ -334,7 +334,7 @@ class DriveClient {
     try {
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     } catch (_) {
-      throw const AppError('Không mở được cổng nhận phản hồi đăng nhập.');
+      throw AppError(tr('Không mở được cổng nhận phản hồi đăng nhập.'));
     }
     final redirect = 'http://127.0.0.1:${server.port}';
     final verifier = _randomToken(48);
@@ -371,7 +371,7 @@ class DriveClient {
     if (!opened) {
       if (!cancel.isCompleted) cancel.complete();
       unawaited(codeFuture.catchError((_) => ''));
-      throw const AppError('Không mở được trình duyệt để đăng nhập Google.');
+      throw AppError(tr('Không mở được trình duyệt để đăng nhập Google.'));
     }
     String code;
     try {
@@ -393,12 +393,12 @@ class DriveClient {
       if (creds.secret != null) 'client_secret': creds.secret!,
     };
     final response = _ensureOk(await _send(() => _http.post(Uri.parse(_tokenUrl), headers: _headers, body: form)));
-    final token = _json(response, 'Phản hồi đăng nhập Google không hợp lệ.');
+    final token = _json(response, tr('Phản hồi đăng nhập Google không hợp lệ.'));
     final access = token['access_token'];
-    if (access is! String) throw const AppError('Phản hồi đăng nhập Google không hợp lệ.');
+    if (access is! String) throw AppError(tr('Phản hồi đăng nhập Google không hợp lệ.'));
     final refresh = token['refresh_token'];
     if (refresh is! String) {
-      throw const AppError('Google không cấp quyền dùng lâu dài. Hãy thử kết nối lại.');
+      throw AppError(tr('Google không cấp quyền dùng lâu dài. Hãy thử kết nối lại.'));
     }
     _remember(refresh, access, (token['expires_in'] as num?)?.toInt() ?? 3600);
     final email = await _fetchEmail(access);
@@ -434,9 +434,9 @@ class DriveClient {
         },
       );
       final response = _ensureOk(await _send(() => _http.get(url, headers: _auth(access))));
-      final list = _json(response, 'Danh sách phiên bản trên Google Drive không hợp lệ.');
+      final list = _json(response, tr('Danh sách phiên bản trên Google Drive không hợp lệ.'));
       final items = list['revisions'] ?? const [];
-      if (items is! List) throw const AppError('Danh sách phiên bản trên Google Drive không hợp lệ.');
+      if (items is! List) throw AppError(tr('Danh sách phiên bản trên Google Drive không hợp lệ.'));
       for (final item in items) {
         if (item is Map && item['id'] is String) {
           all.add(
@@ -459,16 +459,16 @@ class DriveClient {
   });
 
   Future<String> readRevision(String refreshToken, String revisionId) async {
-    if (revisionId.trim().isEmpty || revisionId.length > 200) throw const AppError('Phiên bản không hợp lệ.');
+    if (revisionId.trim().isEmpty || revisionId.length > 200) throw AppError(tr('Phiên bản không hợp lệ.'));
     return _withToken(refreshToken, (access) async {
       final id = await _findFile(access);
-      if (id == null) throw const AppError('Không còn tệp đồng bộ trên Google Drive.');
+      if (id == null) throw AppError(tr('Không còn tệp đồng bộ trên Google Drive.'));
       return _downloadText(access, fileUrl(_filesUrl, [id, 'revisions', revisionId]));
     });
   }
 
   Future<void> write(String refreshToken, String contents) async {
-    if (contents.length > _maxFile) throw const AppError('Dữ liệu đồng bộ quá lớn.');
+    if (contents.length > _maxFile) throw AppError(tr('Dữ liệu đồng bộ quá lớn.'));
     await _withToken(refreshToken, (access) async {
       final id = await _findFile(access);
       http.Response response;

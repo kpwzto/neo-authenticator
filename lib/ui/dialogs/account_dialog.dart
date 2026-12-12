@@ -14,6 +14,7 @@ import '../theme.dart';
 import '../widgets/camera_scanner.dart';
 import '../widgets/dialog_shell.dart';
 import '../widgets/neon.dart';
+import '../../l10n/l10n.dart';
 
 enum _Tab { manual, link, qr }
 
@@ -95,7 +96,7 @@ class _AccountDialogState extends State<AccountDialog> {
         }
       }
       if (drafts.isNotEmpty) {
-        _showFound(drafts, failed.isNotEmpty ? 'Không đọc được ${failed.length} ảnh.' : null);
+        _showFound(drafts, failed.isNotEmpty ? tr('Không đọc được {0} ảnh.', [failed.length]) : null);
       } else if (failed.isNotEmpty) {
         _error = failed.first;
       }
@@ -163,7 +164,7 @@ class _AccountDialogState extends State<AccountDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const NeonLabel('Khóa bí mật'),
+        NeonLabel(tr('Khóa bí mật')),
         const Gap(6),
         Row(
           children: [
@@ -175,7 +176,7 @@ class _AccountDialogState extends State<AccountDialog> {
             ),
             if (!_asking)
               NeonButton(
-                label: 'Hiện',
+                label: tr('Hiện'),
                 kind: NeonButtonKind.text,
                 color: neon.violet,
                 onPressed: () => _requestSecret(),
@@ -185,7 +186,7 @@ class _AccountDialogState extends State<AccountDialog> {
         if (_asking) ...[
           const Gap(8),
           NeonField(
-            label: 'Mật khẩu két',
+            label: tr('Mật khẩu két'),
             controller: _gatePassword,
             focusNode: _gateFocus,
             obscure: true,
@@ -196,7 +197,7 @@ class _AccountDialogState extends State<AccountDialog> {
           Align(
             alignment: Alignment.centerRight,
             child: NeonButton(
-              label: _gateBusy ? 'Đang kiểm tra…' : 'Xác nhận',
+              label: _gateBusy ? tr('Đang kiểm tra…') : tr('Xác nhận'),
               color: neon.amber,
               onPressed: _gateBusy ? null : _checkGate,
             ),
@@ -295,14 +296,14 @@ class _AccountDialogState extends State<AccountDialog> {
         if (drafts.isEmpty) {
           _error = files.length == 1 && singleError != null
               ? singleError
-              : 'Không tìm thấy mã QR trong ${files.length} ảnh.';
+              : tr('Không tìm thấy mã QR trong {0} ảnh.', [files.length]);
           return;
         }
         final warning = failed.isEmpty
             ? null
             : failed.length == 1
-            ? 'Không đọc được ảnh ${failed.first}.'
-            : 'Không đọc được ${failed.length} ảnh.';
+            ? tr('Không đọc được ảnh {0}.', [failed.first])
+            : tr('Không đọc được {0} ảnh.', [failed.length]);
         _showFound(drafts, warning);
       });
     } finally {
@@ -318,7 +319,7 @@ class _AccountDialogState extends State<AccountDialog> {
     setState(() {
       _error = null;
       if (!cameraSupported) {
-        _error = 'Thiết bị này không mở được camera.';
+        _error = tr('Thiết bị này không mở được camera.');
         return;
       }
       _cameraOn = true;
@@ -340,8 +341,8 @@ class _AccountDialogState extends State<AccountDialog> {
     final neon = context.neon;
     final found = _found;
     return DialogShell(
-      eyebrow: 'Két',
-      title: widget.editing ? 'Sửa tài khoản' : 'Thêm tài khoản',
+      eyebrow: tr('Két'),
+      title: widget.editing ? tr('Sửa tài khoản') : tr('Thêm tài khoản'),
       color: neon.cyan,
       width: 560,
       child: Column(
@@ -352,7 +353,7 @@ class _AccountDialogState extends State<AccountDialog> {
             NeonSegmented<_Tab>(
               value: _tab,
               color: neon.magenta,
-              options: const [(_Tab.manual, 'Nhập tay'), (_Tab.link, 'Liên kết'), (_Tab.qr, 'Mã QR')],
+              options: [(_Tab.manual, tr('Nhập tay')), (_Tab.link, tr('Liên kết')), (_Tab.qr, tr('Mã QR'))],
               onChanged: (tab) => setState(() {
                 _tab = tab;
                 _error = null;
@@ -380,7 +381,7 @@ class _AccountDialogState extends State<AccountDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const HintText('Chọn tài khoản muốn đưa vào két. Mã bên dưới là mã đang có hiệu lực.'),
+        HintText(tr('Chọn tài khoản muốn đưa vào két. Mã bên dưới là mã đang có hiệu lực.')),
         const Gap(12),
         ValueListenableBuilder<int>(
           valueListenable: widget.clock,
@@ -388,7 +389,7 @@ class _AccountDialogState extends State<AccountDialog> {
             children: [
               for (var i = 0; i < found.length; i++)
                 ReviewRow(
-                  title: found[i].issuer.isEmpty ? 'Tài khoản' : found[i].issuer,
+                  title: found[i].issuer.isEmpty ? tr('Tài khoản') : found[i].issuer,
                   subtitle: found[i].label,
                   trailing: tryGenerate(found[i], now) ?? '—',
                   checked: _picked[i],
@@ -401,9 +402,9 @@ class _AccountDialogState extends State<AccountDialog> {
         const Gap(14),
         RowActions(
           children: [
-            NeonButton(label: 'Quay lại', onPressed: () => setState(() => _found = null)),
+            NeonButton(label: tr('Quay lại'), onPressed: () => setState(() => _found = null)),
             NeonButton(
-              label: 'Thêm ${selected.length} tài khoản',
+              label: tr('Thêm {0} tài khoản', [selected.length]),
               kind: NeonButtonKind.primary,
               onPressed: selected.isEmpty ? null : () => _submit(selected),
             ),
@@ -419,7 +420,7 @@ class _AccountDialogState extends State<AccountDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NeonField(
-          label: 'Nhà phát hành',
+          label: tr('Nhà phát hành'),
           controller: _issuer,
           autofocus: true,
           hint: 'GitHub, Google, Microsoft…',
@@ -428,7 +429,7 @@ class _AccountDialogState extends State<AccountDialog> {
         ),
         const Gap(),
         NeonField(
-          label: 'Tên tài khoản',
+          label: tr('Tên tài khoản'),
           controller: _label,
           hint: 'ada@studio',
           onChanged: (_) => setState(_sync),
@@ -437,7 +438,7 @@ class _AccountDialogState extends State<AccountDialog> {
         const Gap(),
         if (_secretShown)
           NeonField(
-            label: 'Khóa bí mật',
+            label: tr('Khóa bí mật'),
             controller: _secret,
             mono: true,
             hint: 'JBSWY3DPEHPK3PXP',
@@ -454,11 +455,11 @@ class _AccountDialogState extends State<AccountDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const NeonLabel('Loại'),
+              NeonLabel(tr('Loại')),
               const Gap(7),
               NeonSegmented<OtpType>(
                 value: _form.type,
-                options: const [(OtpType.totp, 'TOTP — theo thời gian'), (OtpType.hotp, 'HOTP — theo lượt')],
+                options: [(OtpType.totp, tr('TOTP — theo thời gian')), (OtpType.hotp, tr('HOTP — theo lượt'))],
                 onChanged: (type) => setState(() {
                   _sync();
                   _form = _form.copyWith(type: type);
@@ -473,7 +474,7 @@ class _AccountDialogState extends State<AccountDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const NeonLabel('Thuật toán'),
+                        NeonLabel(tr('Thuật toán')),
                         const Gap(7),
                         NeonSegmented<Algorithm>(
                           value: _form.algorithm,
@@ -493,7 +494,7 @@ class _AccountDialogState extends State<AccountDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const NeonLabel('Số chữ số'),
+                        NeonLabel(tr('Số chữ số')),
                         const Gap(7),
                         NeonSegmented<int>(
                           value: _form.digits,
@@ -512,7 +513,7 @@ class _AccountDialogState extends State<AccountDialog> {
               const Gap(),
               if (_form.type == OtpType.totp)
                 NeonField(
-                  label: 'Chu kỳ (giây)',
+                  label: tr('Chu kỳ (giây)'),
                   controller: _period,
                   mono: true,
                   keyboardType: TextInputType.number,
@@ -521,7 +522,7 @@ class _AccountDialogState extends State<AccountDialog> {
                 )
               else
                 NeonField(
-                  label: 'Bộ đếm',
+                  label: tr('Bộ đếm'),
                   controller: _counter,
                   mono: true,
                   keyboardType: TextInputType.number,
@@ -529,7 +530,7 @@ class _AccountDialogState extends State<AccountDialog> {
                   onChanged: (_) => setState(_sync),
                 ),
               const Gap(10),
-              const HintText('Google Authenticator dùng SHA-1, 6 chữ số, chu kỳ 30 giây.'),
+              HintText(tr('Google Authenticator dùng SHA-1, 6 chữ số, chu kỳ 30 giây.')),
             ],
           ),
         ),
@@ -548,7 +549,7 @@ class _AccountDialogState extends State<AccountDialog> {
               ),
               child: Row(
                 children: [
-                  NeonLabel('Mã hiện tại', color: neon.inkDim),
+                  NeonLabel(tr('Mã hiện tại'), color: neon.inkDim),
                   const Spacer(),
                   Text(
                     code ?? '— — —',
@@ -571,7 +572,7 @@ class _AccountDialogState extends State<AccountDialog> {
           Align(
             alignment: Alignment.centerLeft,
             child: NeonButton(
-              label: _copiedLink ? 'Đã chép liên kết thiết lập' : 'Chép liên kết thiết lập',
+              label: _copiedLink ? tr('Đã chép liên kết thiết lập') : tr('Chép liên kết thiết lập'),
               kind: NeonButtonKind.text,
               color: neon.violet,
               onPressed: () => _requestSecret(then: _copySetupLink),
@@ -581,9 +582,9 @@ class _AccountDialogState extends State<AccountDialog> {
         const Gap(18),
         RowActions(
           children: [
-            NeonButton(label: 'Hủy', onPressed: () => Navigator.of(context).pop()),
+            NeonButton(label: tr('Hủy'), onPressed: () => Navigator.of(context).pop()),
             NeonButton(
-              label: widget.editing ? 'Lưu thay đổi' : 'Lưu tài khoản',
+              label: widget.editing ? tr('Lưu thay đổi') : tr('Lưu tài khoản'),
               kind: NeonButtonKind.primary,
               onPressed: _saveManual,
             ),
@@ -598,7 +599,7 @@ class _AccountDialogState extends State<AccountDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NeonField(
-          label: 'Liên kết otpauth hoặc mã xuất',
+          label: tr('Liên kết otpauth hoặc mã xuất'),
           controller: _link,
           maxLines: 5,
           mono: true,
@@ -606,11 +607,15 @@ class _AccountDialogState extends State<AccountDialog> {
           hint: 'otpauth://totp/...',
         ),
         const Gap(10),
-        const HintText('Dán một hoặc nhiều liên kết. Mã xuất của Google Authenticator cũng dùng được.'),
+        HintText(tr('Dán một hoặc nhiều liên kết. Mã xuất của Google Authenticator cũng dùng được.')),
         const Gap(16),
         RowActions(
           children: [
-            NeonButton(label: 'Đọc liên kết', kind: NeonButtonKind.primary, onPressed: () => _acceptRaw(_link.text)),
+            NeonButton(
+              label: tr('Đọc liên kết'),
+              kind: NeonButtonKind.primary,
+              onPressed: () => _acceptRaw(_link.text),
+            ),
           ],
         ),
       ],
@@ -654,17 +659,17 @@ class _AccountDialogState extends State<AccountDialog> {
                     const Gap(10),
                     Text(
                       _reading
-                          ? 'Đang đọc ảnh…'
+                          ? tr('Đang đọc ảnh…')
                           : isMobile
-                          ? 'Chọn ảnh mã QR trong thư viện'
-                          : 'Thả ảnh mã QR vào đây',
+                          ? tr('Chọn ảnh mã QR trong thư viện')
+                          : tr('Thả ảnh mã QR vào đây'),
                       style: TextStyle(color: neon.ink, fontWeight: FontWeight.w700, fontSize: 15),
                     ),
                     const Gap(4),
                     HintText(
                       isMobile
-                          ? 'Có thể chọn nhiều ảnh chụp màn hình cùng lúc'
-                          : 'Có thể thả hoặc chọn nhiều ảnh PNG, JPEG cùng lúc',
+                          ? tr('Có thể chọn nhiều ảnh chụp màn hình cùng lúc')
+                          : tr('Có thể thả hoặc chọn nhiều ảnh PNG, JPEG cùng lúc'),
                       center: true,
                     ),
                   ],
@@ -689,11 +694,11 @@ class _AccountDialogState extends State<AccountDialog> {
         const Gap(16),
         RowActions(
           children: [
-            NeonButton(label: 'Chọn ảnh', onPressed: _reading ? null : _chooseImages),
+            NeonButton(label: tr('Chọn ảnh'), onPressed: _reading ? null : _chooseImages),
             if (_cameraOn)
-              NeonButton(label: 'Đóng camera', onPressed: () => setState(() => _cameraOn = false))
+              NeonButton(label: tr('Đóng camera'), onPressed: () => setState(() => _cameraOn = false))
             else
-              NeonButton(label: 'Quét bằng camera', kind: NeonButtonKind.primary, onPressed: _startCamera),
+              NeonButton(label: tr('Quét bằng camera'), kind: NeonButtonKind.primary, onPressed: _startCamera),
           ],
         ),
       ],
@@ -734,7 +739,7 @@ class _Advanced extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Tùy chọn nâng cao',
+                      tr('Tùy chọn nâng cao'),
                       style: TextStyle(color: neon.inkSoft, fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                   ],

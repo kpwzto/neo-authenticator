@@ -1,4 +1,5 @@
 import 'otp.dart' show AppError;
+import '../l10n/l10n.dart';
 
 int secondsLeft(int period, int now) {
   final span = period * 1000;
@@ -44,7 +45,7 @@ String fold(String value) {
 String errorMessage(Object? error) {
   if (error is AppError && error.message.trim().isNotEmpty) return error.message;
   if (error is String && error.trim().isNotEmpty) return error;
-  return 'Đã xảy ra lỗi.';
+  return tr('Đã xảy ra lỗi.');
 }
 
 String twoDigits(int value) => value.toString().padLeft(2, '0');

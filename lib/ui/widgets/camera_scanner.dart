@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 bool get cameraSupported => Platform.isMacOS || Platform.isIOS || Platform.isAndroid;
 
@@ -56,8 +57,8 @@ class _CameraScannerState extends State<CameraScanner> {
                     _done = true;
                     widget.onError(
                       error.errorCode == MobileScannerErrorCode.permissionDenied
-                          ? 'Không được phép dùng camera.'
-                          : 'Không phát được hình từ camera.',
+                          ? tr('Không được phép dùng camera.')
+                          : tr('Không phát được hình từ camera.'),
                     );
                   }
                 });

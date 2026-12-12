@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'models.dart';
 import 'otp.dart';
+import '../l10n/l10n.dart';
 
 int? _finiteInt(Object? value) {
   if (value is int) return value;
@@ -64,7 +65,7 @@ VaultData parseVault(String text) {
   final value = decoded is Map ? decoded : const {};
   final version = value['version'];
   if (version is num && version > 1) {
-    throw const AppError('Dữ liệu này thuộc phiên bản mới hơn của Authenticator.');
+    throw AppError(tr('Dữ liệu này thuộc phiên bản mới hơn của Authenticator.'));
   }
   final rawAccounts = value['accounts'];
   final accounts = <Account>[

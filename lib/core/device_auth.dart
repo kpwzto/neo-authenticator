@@ -6,6 +6,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:local_auth_darwin/local_auth_darwin.dart';
 import 'package:local_auth_darwin/types/auth_messages_macos.dart';
+import '../l10n/l10n.dart';
 
 /// How the device proves its owner is present.
 enum DeviceAuthMethod { faceId, touchId, fingerprint, face, windowsHello, passcode }
@@ -23,10 +24,10 @@ class DeviceAuthInfo {
   String get label => switch (method) {
     DeviceAuthMethod.faceId => 'Face ID',
     DeviceAuthMethod.touchId => 'Touch ID',
-    DeviceAuthMethod.fingerprint => 'vân tay',
-    DeviceAuthMethod.face => 'khuôn mặt',
+    DeviceAuthMethod.fingerprint => tr('vân tay'),
+    DeviceAuthMethod.face => tr('khuôn mặt'),
     DeviceAuthMethod.windowsHello => 'Windows Hello',
-    DeviceAuthMethod.passcode => 'mã khóa máy',
+    DeviceAuthMethod.passcode => tr('mã khóa máy'),
   };
 }
 
@@ -97,19 +98,19 @@ class LocalDeviceAuth implements DeviceAuth {
     try {
       final ok = await _auth.authenticate(
         localizedReason: reason,
-        authMessages: const [
-          IOSAuthMessages(cancelButton: 'Hủy', localizedFallbackTitle: 'Dùng mật mã'),
-          MacOSAuthMessages(cancelButton: 'Hủy', localizedFallbackTitle: 'Dùng mật khẩu'),
+        authMessages: [
+          IOSAuthMessages(cancelButton: tr('Hủy'), localizedFallbackTitle: tr('Dùng mật mã')),
+          MacOSAuthMessages(cancelButton: tr('Hủy'), localizedFallbackTitle: tr('Dùng mật khẩu')),
           AndroidAuthMessages(
-            signInTitle: 'Mở khóa Neo Authenticator',
-            biometricHint: 'Xác minh danh tính',
-            cancelButton: 'Hủy',
-            biometricNotRecognized: 'Không nhận ra, thử lại',
-            biometricSuccess: 'Đã xác thực',
-            deviceCredentialsRequiredTitle: 'Cần mã khóa máy',
-            deviceCredentialsSetupDescription: 'Hãy đặt mã khóa màn hình trong Cài đặt',
-            goToSettingsButton: 'Cài đặt',
-            goToSettingsDescription: 'Hãy đặt mã khóa màn hình trong Cài đặt',
+            signInTitle: tr('Mở khóa Neo Authenticator'),
+            biometricHint: tr('Xác minh danh tính'),
+            cancelButton: tr('Hủy'),
+            biometricNotRecognized: tr('Không nhận ra, thử lại'),
+            biometricSuccess: tr('Đã xác thực'),
+            deviceCredentialsRequiredTitle: tr('Cần mã khóa máy'),
+            deviceCredentialsSetupDescription: tr('Hãy đặt mã khóa màn hình trong Cài đặt'),
+            goToSettingsButton: tr('Cài đặt'),
+            goToSettingsDescription: tr('Hãy đặt mã khóa màn hình trong Cài đặt'),
           ),
         ],
         options: const AuthenticationOptions(stickyAuth: true, useErrorDialogs: false),
@@ -119,18 +120,18 @@ class LocalDeviceAuth implements DeviceAuth {
       return switch (error.code) {
         codes.passcodeNotSet ||
         codes.notAvailable ||
-        codes.notEnrolled => DeviceAuthResult(DeviceAuthOutcome.unavailable, 'Máy chưa đặt mã khóa màn hình.'),
-        codes.lockedOut || codes.permanentlyLockedOut => const DeviceAuthResult(
+        codes.notEnrolled => DeviceAuthResult(DeviceAuthOutcome.unavailable, tr('Máy chưa đặt mã khóa màn hình.')),
+        codes.lockedOut || codes.permanentlyLockedOut => DeviceAuthResult(
           DeviceAuthOutcome.lockedOut,
-          'Sai quá nhiều lần. Khóa màn hình máy rồi mở lại để thử tiếp.',
+          tr('Sai quá nhiều lần. Khóa màn hình máy rồi mở lại để thử tiếp.'),
         ),
         // Closed the prompt, or chose "Enter password" where there is none to offer.
         'UserCancelled' || 'UserFallback' || 'auth_in_progress' => const DeviceAuthResult(DeviceAuthOutcome.cancelled),
-        'BiometricNotAvailable' => const DeviceAuthResult(
+        'BiometricNotAvailable' => DeviceAuthResult(
           DeviceAuthOutcome.failed,
-          'Face ID / Touch ID đang bị tắt cho ứng dụng này. Bật lại trong Cài đặt của máy, hoặc dùng mã khóa máy.',
+          tr('Face ID / Touch ID đang bị tắt cho ứng dụng này. Bật lại trong Cài đặt của máy, hoặc dùng mã khóa máy.'),
         ),
-        _ => DeviceAuthResult(DeviceAuthOutcome.failed, 'Không xác thực được (${error.code}).'),
+        _ => DeviceAuthResult(DeviceAuthOutcome.failed, tr('Không xác thực được ({0}).', [error.code])),
       };
     } on MissingPluginException {
       return const DeviceAuthResult(DeviceAuthOutcome.unavailable);

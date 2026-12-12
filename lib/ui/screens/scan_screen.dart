@@ -14,6 +14,7 @@ import '../../core/qr.dart';
 import '../theme.dart';
 import '../widgets/dialog_shell.dart';
 import '../widgets/neon.dart';
+import '../../l10n/l10n.dart';
 
 /// What the scanner hands back when it cannot finish on its own.
 sealed class ScanOutcome {
@@ -136,7 +137,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
     if (batch == null) return false;
     final current = _batch;
     if (current != null && (current.id != batch.id || current.size != batch.size)) {
-      _showError('Mã này thuộc một lần xuất khác. Quét tiếp phần còn thiếu, hoặc bấm "Thêm phần đã quét".');
+      _showError(tr('Mã này thuộc một lần xuất khác. Quét tiếp phần còn thiếu, hoặc bấm "Thêm phần đã quét".'));
       return true;
     }
     try {
@@ -175,7 +176,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
       for (var i = 0; i < batch.size; i++)
         if (!_parts.containsKey(i)) '${i + 1}',
     ];
-    return 'Đã quét ${_parts.length} / ${batch.size} phần. Đưa mã phần ${missing.first} vào khung.';
+    return tr('Đã quét {0} / {1} phần. Đưa mã phần {2} vào khung.', [_parts.length, batch.size, missing.first]);
   }
 
   /// One account: add and close. More (or a batch of images): hand over to the review dialog.
@@ -201,7 +202,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
       HapticFeedback.mediumImpact();
       Navigator.of(context).pop();
     } else {
-      _showError(c.toast ?? 'Không thêm được tài khoản này.');
+      _showError(c.toast ?? tr('Không thêm được tài khoản này.'));
     }
   }
 
@@ -224,7 +225,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
       if (!mounted) return;
       if (payloads.isEmpty) {
         _showError(
-          files.length == 1 ? 'Không tìm thấy mã QR trong ảnh.' : 'Không tìm thấy mã QR trong ${files.length} ảnh.',
+          files.length == 1
+              ? tr('Không tìm thấy mã QR trong ảnh.')
+              : tr('Không tìm thấy mã QR trong {0} ảnh.', [files.length]),
         );
         return;
       }
@@ -249,9 +252,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
               fit: BoxFit.cover,
               errorBuilder: (context, error) {
                 final message = error.errorCode == MobileScannerErrorCode.permissionDenied
-                    ? 'Authenticator chưa được phép dùng camera. Bật quyền Camera trong Cài đặt của máy, '
-                          'hoặc chọn ảnh mã QR từ thư viện.'
-                    : 'Không mở được camera. Bạn vẫn có thể chọn ảnh mã QR hoặc nhập tay.';
+                    ? tr(
+                        'Authenticator chưa được phép dùng camera. Bật quyền Camera trong Cài đặt của máy, hoặc chọn ảnh mã QR từ thư viện.',
+                      )
+                    : tr('Không mở được camera. Bạn vẫn có thể chọn ảnh mã QR hoặc nhập tay.');
                 if (_cameraError != message) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) setState(() => _cameraError = message);
@@ -283,12 +287,12 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
                       children: [
                         _RoundButton(
                           icon: Icons.close_rounded,
-                          tooltip: 'Đóng',
+                          tooltip: tr('Đóng'),
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                         Expanded(
                           child: Text(
-                            'Quét mã QR',
+                            tr('Quét mã QR'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: displayFont,
@@ -302,7 +306,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
                         ),
                         _RoundButton(
                           icon: _torch ? Icons.flashlight_on_rounded : Icons.flashlight_off_rounded,
-                          tooltip: _torch ? 'Tắt đèn' : 'Bật đèn',
+                          tooltip: _torch ? tr('Tắt đèn') : tr('Bật đèn'),
                           lit: _torch,
                           onPressed: _cameraError != null
                               ? null
@@ -324,13 +328,13 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
                       text:
                           _error ??
                           _cameraError ??
-                          (_batch != null ? _partsCaption() : 'Đưa mã QR từ trang bật xác thực hai lớp vào khung.'),
+                          (_batch != null ? _partsCaption() : tr('Đưa mã QR từ trang bật xác thực hai lớp vào khung.')),
                       error: _error != null || _cameraError != null,
                     ),
                     const Gap(16),
                     if (_parts.isNotEmpty) ...[
                       NeonButton(
-                        label: 'Thêm phần đã quét (${_parts.length}/${_batch!.size})',
+                        label: tr('Thêm phần đã quét ({0}/{1})', [_parts.length, _batch!.size]),
                         icon: Icons.check_rounded,
                         kind: NeonButtonKind.primary,
                         color: neon.lime,
@@ -343,7 +347,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
                       children: [
                         Expanded(
                           child: NeonButton(
-                            label: 'Chọn ảnh',
+                            label: tr('Chọn ảnh'),
                             icon: Icons.photo_library_outlined,
                             expand: true,
                             onPressed: _fromImages,
@@ -352,7 +356,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver, Si
                         const SizedBox(width: 12),
                         Expanded(
                           child: NeonButton(
-                            label: 'Nhập tay',
+                            label: tr('Nhập tay'),
                             icon: Icons.keyboard_alt_outlined,
                             expand: true,
                             color: neon.cyan,

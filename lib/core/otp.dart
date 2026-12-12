@@ -4,8 +4,9 @@ import 'package:crypto/crypto.dart' as crypto;
 
 import 'crypto/aes_gcm.dart' show randomBytes;
 import 'models.dart';
+import '../l10n/l10n.dart';
 
-/// A user-facing error (Vietnamese message, shown as is).
+/// A user-facing error: the message is already in the interface language.
 class AppError implements Exception {
   const AppError(this.message);
   final String message;
@@ -55,9 +56,9 @@ String normalizeSecret(String secret) {
 
 String assertSecret(String secret) {
   final normalized = normalizeSecret(secret);
-  if (normalized.length < 8) throw const AppError('Khóa bí mật quá ngắn.');
+  if (normalized.length < 8) throw AppError(tr('Khóa bí mật quá ngắn.'));
   if (!RegExp(r'^[A-Z2-7]+$').hasMatch(normalized)) {
-    throw const AppError('Khóa bí mật phải là chuỗi Base32.');
+    throw AppError(tr('Khóa bí mật phải là chuỗi Base32.'));
   }
   fromBase32(normalized);
   return normalized;
@@ -93,10 +94,10 @@ Account createAccount(AccountDraft draft) {
 AccountDraft buildDraft(AccountDraft input) {
   final issuer = input.issuer.trim();
   final label = input.label.trim();
-  if (label.isEmpty) throw const AppError('Hãy nhập tên tài khoản.');
-  if (input.digits != 6 && input.digits != 8) throw const AppError('Chỉ hỗ trợ mã 6 hoặc 8 chữ số.');
+  if (label.isEmpty) throw AppError(tr('Hãy nhập tên tài khoản.'));
+  if (input.digits != 6 && input.digits != 8) throw AppError(tr('Chỉ hỗ trợ mã 6 hoặc 8 chữ số.'));
   if (input.period < 1 || input.period > 180) {
-    throw const AppError('Chu kỳ phải từ 1 đến 180 giây.');
+    throw AppError(tr('Chu kỳ phải từ 1 đến 180 giây.'));
   }
   final secret = assertSecret(input.secret);
   final hotp = input.type == OtpType.hotp;
@@ -212,14 +213,14 @@ AccountDraft draftFromOtpauth(String uri) {
     parsed = _parseUri(uri.trim());
     secret = toBase32(fromBase32(parsed.secret));
   } on Object {
-    throw const AppError('Liên kết otpauth không hợp lệ.');
+    throw AppError(tr('Liên kết otpauth không hợp lệ.'));
   }
 
-  if (parsed.digits != 6 && parsed.digits != 8) throw const AppError('Số chữ số không được hỗ trợ.');
-  final label = parsed.label.trim().isEmpty ? 'tài khoản' : parsed.label.trim();
+  if (parsed.digits != 6 && parsed.digits != 8) throw AppError(tr('Số chữ số không được hỗ trợ.'));
+  final label = parsed.label.trim().isEmpty ? tr('tài khoản') : parsed.label.trim();
   final checkedSecret = assertSecret(secret);
   final algorithm = Algorithm.parse(parsed.algorithm);
-  if (algorithm == null) throw const AppError('Thuật toán không được hỗ trợ.');
+  if (algorithm == null) throw AppError(tr('Thuật toán không được hỗ trợ.'));
   final hotp = parsed.type == 'hotp';
   return buildDraft(
     AccountDraft(

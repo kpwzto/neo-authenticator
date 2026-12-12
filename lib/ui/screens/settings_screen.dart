@@ -7,7 +7,9 @@ import '../actions.dart';
 import '../theme.dart';
 import '../widgets/app_lock_controls.dart';
 import '../widgets/dialog_shell.dart';
+import '../widgets/language_picker.dart';
 import '../widgets/neon.dart';
+import '../../l10n/l10n.dart';
 
 /// Everything the desktop rail holds, minus the codes: display, adding,
 /// security, backups and Google Drive.
@@ -52,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         IconButton(
-                          tooltip: 'Quay lại',
+                          tooltip: tr('Quay lại'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: Icon(
                             Platform.isIOS ? Icons.arrow_back_ios_new_rounded : Icons.arrow_back_rounded,
@@ -62,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Cài đặt',
+                          tr('Cài đặt'),
                           style: TextStyle(
                             fontFamily: displayFont,
                             fontSize: 28,
@@ -80,10 +82,10 @@ class SettingsScreen extends StatelessWidget {
                       padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
                       children: [
                         _Section(
-                          title: 'Hiển thị',
+                          title: tr('Hiển thị'),
                           color: neon.violet,
                           children: [
-                            Text('Giao diện', style: TextStyle(color: neon.inkDim, fontSize: 12)),
+                            Text(tr('Giao diện'), style: TextStyle(color: neon.inkDim, fontSize: 12)),
                             const Gap(8),
                             SkinPicker(value: controller.skin, onChanged: controller.setSkin),
                             const Gap(12),
@@ -91,42 +93,44 @@ class SettingsScreen extends StatelessWidget {
                               ThemeSwitch(value: controller.theme, onChanged: controller.setTheme),
                               const Gap(10),
                             ],
+                            LanguagePicker(value: controller.language, onChanged: controller.setLanguage),
+                            const Gap(10),
                             NeonSwitch(
                               value: vault.settings.hideCodes,
                               onChanged: (_) => controller.toggleHideCodes(),
-                              label: 'Ẩn mã cho đến khi chạm',
+                              label: tr('Ẩn mã cho đến khi chạm'),
                             ),
                           ],
                         ),
                         _Section(
-                          title: 'Thêm tài khoản',
+                          title: tr('Thêm tài khoản'),
                           color: neon.cyan,
                           children: [
                             _Tile(
                               icon: Icons.qr_code_scanner_rounded,
                               color: neon.cyan,
-                              title: 'Quét mã QR',
-                              subtitle: 'Dùng camera, thêm ngay một tài khoản',
+                              title: tr('Quét mã QR'),
+                              subtitle: tr('Dùng camera, thêm ngay một tài khoản'),
                               onTap: () => actions.openScanner(context),
                             ),
                             _Tile(
                               icon: Icons.photo_library_outlined,
                               color: neon.cyan,
-                              title: 'Chọn ảnh mã QR',
-                              subtitle: 'Ảnh chụp màn hình, cả mã xuất của Google Authenticator',
+                              title: tr('Chọn ảnh mã QR'),
+                              subtitle: tr('Ảnh chụp màn hình, cả mã xuất của Google Authenticator'),
                               onTap: () => actions.addFromImages(context),
                             ),
                             _Tile(
                               icon: Icons.keyboard_alt_outlined,
                               color: neon.cyan,
-                              title: 'Nhập tay hoặc dán liên kết',
-                              subtitle: 'Khóa bí mật hoặc otpauth://',
+                              title: tr('Nhập tay hoặc dán liên kết'),
+                              subtitle: tr('Khóa bí mật hoặc otpauth://'),
                               onTap: () => actions.openAccount(context),
                             ),
                           ],
                         ),
                         _Section(
-                          title: 'Bảo mật',
+                          title: tr('Bảo mật'),
                           color: neon.amber,
                           children: [
                             AppLockControls(controller: controller),
@@ -134,20 +138,22 @@ class SettingsScreen extends StatelessWidget {
                             _Tile(
                               icon: Icons.key_rounded,
                               color: neon.amber,
-                              title: controller.hasPassphrase ? 'Đổi hoặc gỡ mật khẩu' : 'Đặt mật khẩu',
+                              title: controller.hasPassphrase ? tr('Đổi hoặc gỡ mật khẩu') : tr('Đặt mật khẩu'),
                               subtitle: controller.hasPassphrase
-                                  ? 'Két được mở bằng mật khẩu của bạn'
-                                  : 'Chưa có mật khẩu: khóa két nằm trong ${Platform.isIOS ? 'Keychain' : 'kho khóa'} của máy',
+                                  ? tr('Két được mở bằng mật khẩu của bạn')
+                                  : tr('Chưa có mật khẩu: khóa két nằm trong {0} của máy', [
+                                      Platform.isIOS ? 'Keychain' : tr('kho khóa'),
+                                    ]),
                               onTap: () => actions.openPassphrase(context),
                             ),
                             if (controller.canLockNow)
                               _Tile(
                                 icon: Icons.lock_outline_rounded,
                                 color: neon.amber,
-                                title: controller.hasPassphrase ? 'Khóa két ngay' : 'Khóa ứng dụng ngay',
+                                title: controller.hasPassphrase ? tr('Khóa két ngay') : tr('Khóa ứng dụng ngay'),
                                 subtitle: controller.hasPassphrase
-                                    ? 'Cần mật khẩu để xem lại mã'
-                                    : 'Cần ${controller.deviceAuthInfo?.label ?? 'Face ID'} để xem lại mã',
+                                    ? tr('Cần mật khẩu để xem lại mã')
+                                    : tr('Cần {0} để xem lại mã', [controller.deviceAuthInfo?.label ?? 'Face ID']),
                                 onTap: () {
                                   Navigator.of(context).pop();
                                   controller.lockNow();
@@ -156,35 +162,35 @@ class SettingsScreen extends StatelessWidget {
                           ],
                         ),
                         _Section(
-                          title: 'Bản sao',
+                          title: tr('Bản sao'),
                           color: neon.lime,
                           children: [
                             _Tile(
                               icon: Icons.ios_share_rounded,
                               color: neon.lime,
-                              title: 'Xuất bản sao',
-                              subtitle: 'Vài tài khoản: mã QR cho máy khác quét. Toàn bộ: tệp mã hóa bằng mật khẩu',
+                              title: tr('Xuất bản sao'),
+                              subtitle: tr('Vài tài khoản: mã QR cho máy khác quét. Toàn bộ: tệp mã hóa bằng mật khẩu'),
                               onTap: () => actions.openBackup(context, export: true),
                             ),
                             _Tile(
                               icon: Icons.file_open_outlined,
                               color: neon.lime,
-                              title: 'Nhập bản sao',
-                              subtitle: 'Bản sao Authenticator hoặc tệp liên kết otpauth',
+                              title: tr('Nhập bản sao'),
+                              subtitle: tr('Bản sao Authenticator hoặc tệp liên kết otpauth'),
                               onTap: () => actions.openBackup(context, export: false),
                             ),
                           ],
                         ),
                         _Section(
-                          title: 'Đồng bộ',
+                          title: tr('Đồng bộ'),
                           color: neon.magenta,
                           children: [
                             _Tile(
                               icon: Icons.cloud_sync_outlined,
                               color: neon.magenta,
-                              title: link != null ? 'Google Drive' : 'Đồng bộ Google Drive',
+                              title: link != null ? 'Google Drive' : tr('Đồng bộ Google Drive'),
                               subtitle: link == null
-                                  ? 'Mã hóa trước khi tải lên, dùng chung với máy tính'
+                                  ? tr('Mã hóa trước khi tải lên, dùng chung với máy tính')
                                   : [if (link.email.isNotEmpty) link.email, status.text].join(' · '),
                               subtitleColor: link != null && status.state == SyncState.error ? neon.danger : null,
                               onTap: () => actions.openSync(context),
@@ -193,8 +199,8 @@ class SettingsScreen extends StatelessWidget {
                               _Tile(
                                 icon: Icons.sync_rounded,
                                 color: neon.magenta,
-                                title: 'Đồng bộ ngay',
-                                subtitle: 'Lấy thay đổi từ các máy khác',
+                                title: tr('Đồng bộ ngay'),
+                                subtitle: tr('Lấy thay đổi từ các máy khác'),
                                 onTap: status.state == SyncState.syncing ? null : controller.syncNow,
                               ),
                           ],
@@ -204,8 +210,8 @@ class SettingsScreen extends StatelessWidget {
                         const Gap(8),
                         HintText(
                           link != null
-                              ? 'Mã một lần, theo nhịp đồng hồ. Mã hóa trước khi lên Google Drive.'
-                              : 'Mã một lần, theo nhịp đồng hồ. Chỉ nằm trên máy này.',
+                              ? tr('Mã một lần, theo nhịp đồng hồ. Mã hóa trước khi lên Google Drive.')
+                              : tr('Mã một lần, theo nhịp đồng hồ. Chỉ nằm trên máy này.'),
                           center: true,
                         ),
                       ],

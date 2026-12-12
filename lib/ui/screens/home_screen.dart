@@ -13,7 +13,9 @@ import '../theme.dart';
 import '../widgets/account_card.dart';
 import '../widgets/app_lock_controls.dart';
 import '../widgets/dialog_shell.dart';
+import '../widgets/language_picker.dart';
 import '../widgets/neon.dart';
+import '../../l10n/l10n.dart';
 
 List<Account> sortAccounts(Iterable<Account> accounts) {
   final list = [...accounts];
@@ -79,11 +81,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (payloads.isEmpty) {
       c.notify(
-        files.length == 1 ? 'Không tìm thấy mã QR trong ảnh.' : 'Không tìm thấy mã QR trong ${files.length} ảnh.',
+        files.length == 1
+            ? tr('Không tìm thấy mã QR trong ảnh.')
+            : tr('Không tìm thấy mã QR trong {0} ảnh.', [files.length]),
       );
       return;
     }
-    if (failed > 0) c.notify('Bỏ qua $failed ảnh không có mã QR.');
+    if (failed > 0) c.notify(tr('Bỏ qua {0} ảnh không có mã QR.', [failed]));
     if (mounted) await openAccount(incoming: payloads);
   }
 
@@ -133,14 +137,14 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Eyebrow('Tương thích Google Authenticator'),
+            Eyebrow(tr('Tương thích Google Authenticator')),
             const Gap(12),
             const FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: Brand(size: 24)),
             const Gap(10),
             HintText(
               syncLink != null
-                  ? 'Mã một lần, theo nhịp đồng hồ. Mã hóa trước khi lên Google Drive.'
-                  : 'Mã một lần, theo nhịp đồng hồ. Chỉ nằm trên máy này.',
+                  ? tr('Mã một lần, theo nhịp đồng hồ. Mã hóa trước khi lên Google Drive.')
+                  : tr('Mã một lần, theo nhịp đồng hồ. Chỉ nằm trên máy này.'),
             ),
             const Gap(22),
             Center(
@@ -168,7 +172,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             shadows: neon.textGlow(tone, radius: 22),
                           ),
                         ),
-                        Text('giây', style: TextStyle(color: neon.inkDim, letterSpacing: 2, fontSize: 12)),
+                        Text(tr('giây'), style: TextStyle(color: neon.inkDim, letterSpacing: 2, fontSize: 12)),
                       ],
                     ),
                   );
@@ -178,28 +182,30 @@ class _HomeScreenState extends State<HomeScreen> {
             const Gap(8),
             Center(
               child: Text(
-                mixed ? 'Nhiều chu kỳ trong két' : 'Chu kỳ $period giây',
+                mixed ? tr('Nhiều chu kỳ trong két') : tr('Chu kỳ {0} giây', [period]),
                 style: TextStyle(color: neon.inkDim, fontSize: 12, letterSpacing: 1),
               ),
             ),
             const Gap(22),
             SkinPicker(value: c.skin, onChanged: c.setSkin),
             if (c.skin == Skin.neon) ...[const Gap(8), ThemeSwitch(value: c.theme, onChanged: c.setTheme)],
+            const Gap(8),
+            LanguagePicker(value: c.language, onChanged: c.setLanguage),
             const Gap(12),
             NeonButton(
-              label: 'Thêm tài khoản',
+              label: tr('Thêm tài khoản'),
               kind: NeonButtonKind.primary,
               icon: Icons.add_rounded,
               expand: true,
               onPressed: () => openAccount(),
             ),
             const Gap(10),
-            NeonButton(label: 'Nhập bản sao', expand: true, onPressed: () => _openBackup(false)),
+            NeonButton(label: tr('Nhập bản sao'), expand: true, onPressed: () => _openBackup(false)),
             const Gap(10),
-            NeonButton(label: 'Xuất bản sao', expand: true, onPressed: () => _openBackup(true)),
+            NeonButton(label: tr('Xuất bản sao'), expand: true, onPressed: () => _openBackup(true)),
             const Gap(10),
             NeonButton(
-              label: syncLink != null ? 'Google Drive' : 'Đồng bộ Google Drive',
+              label: syncLink != null ? 'Google Drive' : tr('Đồng bộ Google Drive'),
               expand: true,
               color: neon.violet,
               icon: Icons.cloud_sync_outlined,
@@ -225,13 +231,13 @@ class _HomeScreenState extends State<HomeScreen> {
             NeonSwitch(
               value: vault.settings.hideCodes,
               onChanged: (_) => c.toggleHideCodes(),
-              label: 'Ẩn mã cho đến khi bấm',
+              label: tr('Ẩn mã cho đến khi bấm'),
             ),
             const Gap(4),
             AppLockControls(controller: c),
             const Gap(8),
             NeonButton(
-              label: c.hasPassphrase ? 'Đổi mật khẩu' : 'Đặt mật khẩu',
+              label: c.hasPassphrase ? tr('Đổi mật khẩu') : tr('Đặt mật khẩu'),
               expand: true,
               icon: Icons.key_rounded,
               onPressed: _openPassphrase,
@@ -239,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (c.canLockNow) ...[
               const Gap(10),
               NeonButton(
-                label: c.hasPassphrase ? 'Khóa két' : 'Khóa ứng dụng',
+                label: c.hasPassphrase ? tr('Khóa két') : tr('Khóa ứng dụng'),
                 expand: true,
                 color: neon.amber,
                 icon: Icons.lock_outline_rounded,
@@ -248,7 +254,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
             const Gap(16),
             Text(
-              '${mod}N thêm · ${mod}F tìm${c.canLockNow ? ' · ${mod}L khóa' : ''}',
+              tr('{0}N thêm · {1}F tìm{2}', [
+                mod,
+                mod,
+                c.canLockNow ? tr(' · {0}L khóa', [mod]) : '',
+              ]),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: neon.inkFaint,
@@ -306,10 +316,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Eyebrow('Trong két', color: neon.cyan),
+                        Eyebrow(tr('Trong két'), color: neon.cyan),
                         const Gap(6),
                         Text(
-                          accounts.isEmpty ? 'Chưa có mã' : '${accounts.length} tài khoản',
+                          accounts.isEmpty ? tr('Chưa có mã') : tr('{0} tài khoản', [accounts.length]),
                           style: TextStyle(
                             fontFamily: displayFont,
                             fontSize: 34,
@@ -353,10 +363,10 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Eyebrow('Két trống', color: neon.magenta),
+                Eyebrow(tr('Két trống'), color: neon.magenta),
                 const Gap(10),
                 Text(
-                  'Thêm mã đầu tiên.',
+                  tr('Thêm mã đầu tiên.'),
                   style: TextStyle(
                     fontFamily: displayFont,
                     fontSize: 28,
@@ -367,14 +377,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const Gap(8),
                 HintText(
-                  'Quét mã QR, dán liên kết otpauth, hoặc nhập khóa bí mật từ trang bật xác thực hai lớp. '
-                  '${synced ? 'Dữ liệu được mã hóa trước khi đồng bộ lên Google Drive.' : 'Dữ liệu được mã hóa và không rời khỏi máy.'}',
+                  tr('Quét mã QR, dán liên kết otpauth, hoặc nhập khóa bí mật từ trang bật xác thực hai lớp. {0}', [
+                    synced
+                        ? tr('Dữ liệu được mã hóa trước khi đồng bộ lên Google Drive.')
+                        : tr('Dữ liệu được mã hóa và không rời khỏi máy.'),
+                  ]),
                 ),
                 const Gap(20),
                 RowActions(
                   end: false,
                   children: [
-                    NeonButton(label: 'Thêm tài khoản', kind: NeonButtonKind.primary, onPressed: () => openAccount()),
+                    NeonButton(
+                      label: tr('Thêm tài khoản'),
+                      kind: NeonButtonKind.primary,
+                      onPressed: () => openAccount(),
+                    ),
                   ],
                 ),
               ],
@@ -396,11 +413,11 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Không có tài khoản khớp.',
+              tr('Không có tài khoản khớp.'),
               style: TextStyle(fontFamily: displayFont, fontSize: 22, fontWeight: FontWeight.w700, color: neon.ink),
             ),
             const Gap(6),
-            const HintText('Thử tên nhà phát hành hoặc địa chỉ tài khoản.'),
+            HintText(tr('Thử tên nhà phát hành hoặc địa chỉ tài khoản.')),
           ],
         ),
       );
@@ -464,7 +481,7 @@ class SearchBox extends StatelessWidget {
             suffixIcon: controller.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Xóa tìm kiếm',
+                    tooltip: tr('Xóa tìm kiếm'),
                     iconSize: 18,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.cancel_rounded, color: neon.inkFaint),
@@ -473,7 +490,7 @@ class SearchBox extends StatelessWidget {
                       onChanged();
                     },
                   ),
-            hintText: 'Tìm nhà phát hành hoặc tài khoản',
+            hintText: tr('Tìm nhà phát hành hoặc tài khoản'),
             hintStyle: TextStyle(color: neon.inkFaint, fontSize: 13),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
           ),
@@ -537,7 +554,7 @@ class _DropVeil extends StatelessWidget {
               boxShadow: neon.glow(neon.magenta, radius: 30),
             ),
             child: Text(
-              'Thả một hoặc nhiều ảnh mã QR',
+              tr('Thả một hoặc nhiều ảnh mã QR'),
               style: TextStyle(
                 fontFamily: displayFont,
                 fontSize: 26,

@@ -5,6 +5,7 @@ import 'package:image/image.dart' as img;
 import 'package:zxing2/qrcode.dart';
 
 import 'otp.dart' show AppError;
+import '../l10n/l10n.dart';
 
 /// Decodes a QR code from packed 0xAARRGGBB pixels, trying normal and inverted
 /// images (like jsQR's `inversionAttempts: "attemptBoth"`).
@@ -48,7 +49,7 @@ String _decodeFileSync(Uint8List bytes) {
   } catch (_) {
     decoded = null;
   }
-  if (decoded == null) throw const AppError('Không đọc được ảnh. Hãy dùng PNG hoặc JPEG.');
+  if (decoded == null) throw AppError(tr('Không đọc được ảnh. Hãy dùng PNG hoặc JPEG.'));
   final image = decoded.numChannels == 4 || decoded.hasPalette ? decoded.convert(numChannels: 4) : decoded;
   final longest = image.width > image.height ? image.width : image.height;
   final targets = <int>[longest];
@@ -67,7 +68,7 @@ String _decodeFileSync(Uint8List bytes) {
     final text = decodePixels(_pixelsOf(scaled), scaled.width, scaled.height);
     if (text != null) return text;
   }
-  throw const AppError('Không tìm thấy mã QR trong ảnh.');
+  throw AppError(tr('Không tìm thấy mã QR trong ảnh.'));
 }
 
 /// Reads a QR code from an image file's bytes (PNG, JPEG, WebP, GIF…), off the UI isolate.

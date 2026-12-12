@@ -14,6 +14,7 @@ import '../core/uptime.dart';
 import '../core/vault_codec.dart';
 import '../core/vault_store.dart';
 import '../ui/theme.dart';
+import '../l10n/l10n.dart';
 
 enum SyncState { idle, syncing, error }
 
@@ -30,10 +31,10 @@ class SyncStatus {
       SyncStatus(state: state ?? this.state, message: message, lastSync: lastSync, passwordProblem: passwordProblem);
 
   String get text {
-    if (state == SyncState.syncing) return 'Đang đồng bộ…';
-    if (state == SyncState.error) return 'Lỗi đồng bộ';
-    if (lastSync != null) return 'Đã đồng bộ lúc ${timeHm(lastSync!)}';
-    return 'Chờ đồng bộ';
+    if (state == SyncState.syncing) return tr('Đang đồng bộ…');
+    if (state == SyncState.error) return tr('Lỗi đồng bộ');
+    if (lastSync != null) return tr('Đã đồng bộ lúc {0}', [timeHm(lastSync!)]);
+    return tr('Chờ đồng bộ');
   }
 }
 
@@ -46,10 +47,12 @@ class AppController extends ChangeNotifier {
     Skin skin = Skin.neon,
     DeviceAuth? deviceAuth,
     Duration? Function()? uptime,
+    AppLanguage? language,
   }) : _theme = theme,
        _skin = skin,
        deviceAuth = deviceAuth ?? LocalDeviceAuth(),
-       _uptime = uptime ?? timeSinceBoot;
+       _uptime = uptime ?? timeSinceBoot,
+       _language = language;
 
   final VaultStore store;
   final DriveClient drive;
@@ -74,6 +77,7 @@ class AppController extends ChangeNotifier {
   String? toast;
   ThemeChoice _theme;
   Skin _skin;
+  AppLanguage? _language;
 
   final clock = ValueNotifier<int>(nowMs());
   Timer? _clockTimer;
@@ -93,6 +97,9 @@ class AppController extends ChangeNotifier {
   bool get driveReady => drive.configured;
   ThemeChoice get theme => _theme;
   Skin get skin => _skin;
+
+  /// The language picked in settings; null follows the system.
+  AppLanguage? get language => _language;
   SyncSettings? get syncLink => vault?.settings.sync;
 
   void start() {
@@ -120,6 +127,23 @@ class AppController extends ChangeNotifier {
     if (skin == _skin) return;
     _skin = skin;
     writeSkin(skin);
+    notifyListeners();
+  }
+
+  void setLanguage(AppLanguage? language) {
+    _language = language;
+    writeLanguageChoice(language);
+    applyLanguage();
+  }
+
+  /// Switches the interface to the picked language, or to the system's.
+  void applyLanguage() {
+    final next = resolveLanguage(_language, systemLanguageCodes());
+    if (next == activeLanguage) {
+      notifyListeners();
+      return;
+    }
+    useLanguage(next);
     notifyListeners();
   }
 
@@ -210,13 +234,13 @@ class AppController extends ChangeNotifier {
   Future<void> setPassphrase(String next, String? current) async {
     await store.setPassphrase(next, current: current);
     hasPassphrase = true;
-    notify('Đã đặt mật khẩu.');
+    notify(tr('Đã đặt mật khẩu.'));
   }
 
   Future<void> clearPassphrase(String current) async {
     await store.clearPassphrase(current);
     hasPassphrase = false;
-    notify('Đã gỡ mật khẩu. Két dùng khóa của hệ điều hành.');
+    notify(tr('Đã gỡ mật khẩu. Két dùng khóa của hệ điều hành.'));
   }
 
   // --- app lock -------------------------------------------------------------------
@@ -257,7 +281,7 @@ class AppController extends ChangeNotifier {
   /// show, or null when unlocked or the prompt was simply closed.
   Future<String?> unlockApp() async {
     if (!appLocked) return null;
-    final result = await _confirmOwner('Mở khóa để xem mã xác thực');
+    final result = await _confirmOwner(tr('Mở khóa để xem mã xác thực'));
     switch (result.outcome) {
       case DeviceAuthOutcome.success:
         _openApp();
@@ -265,15 +289,15 @@ class AppController extends ChangeNotifier {
       case DeviceAuthOutcome.unavailable:
         // The owner removed the screen lock: there is nothing left to check against.
         final info = await probeDeviceAuth();
-        if (info.available) return result.message ?? 'Không xác thực được.';
+        if (info.available) return result.message ?? tr('Không xác thực được.');
         _openApp();
-        notify('Máy không còn khóa màn hình, khóa ứng dụng tạm bỏ qua.');
+        notify(tr('Máy không còn khóa màn hình, khóa ứng dụng tạm bỏ qua.'));
         return null;
       case DeviceAuthOutcome.cancelled:
         return null;
       case DeviceAuthOutcome.lockedOut:
       case DeviceAuthOutcome.failed:
-        return result.message ?? 'Không xác thực được.';
+        return result.message ?? tr('Không xác thực được.');
     }
   }
 
@@ -295,21 +319,21 @@ class AppController extends ChangeNotifier {
     if (current == null || current.settings.appLock == on) return null;
     final info = await probeDeviceAuth();
     if (on && !info.available) {
-      return 'Máy chưa đặt mã khóa màn hình. Hãy đặt mã khóa (và Face ID / vân tay) trong cài đặt của máy trước.';
+      return tr('Máy chưa đặt mã khóa màn hình. Hãy đặt mã khóa (và Face ID / vân tay) trong cài đặt của máy trước.');
     }
-    final result = await _confirmOwner(on ? 'Bật khóa ứng dụng' : 'Tắt khóa ứng dụng');
+    final result = await _confirmOwner(on ? tr('Bật khóa ứng dụng') : tr('Tắt khóa ứng dụng'));
     if (!result.ok) {
       if (result.outcome == DeviceAuthOutcome.cancelled) return null;
       if (!on && result.outcome == DeviceAuthOutcome.unavailable && !(await probeDeviceAuth()).available) {
         // No screen lock left: let the owner switch it off.
       } else {
-        return result.message ?? 'Không xác thực được.';
+        return result.message ?? tr('Không xác thực được.');
       }
     }
     final latest = vault;
     if (latest == null) return null;
     await persist(latest.copyWith(settings: latest.settings.copyWith(appLock: on)), latest);
-    notify(on ? 'Đã bật khóa ứng dụng bằng ${info.label}.' : 'Đã tắt khóa ứng dụng.');
+    notify(on ? tr('Đã bật khóa ứng dụng bằng {0}.', [info.label]) : tr('Đã tắt khóa ứng dụng.'));
     return null;
   }
 
@@ -394,16 +418,16 @@ class AppController extends ChangeNotifier {
       }
     }
     if (fresh.isEmpty) {
-      notify('Các tài khoản này đã có trong két.');
+      notify(tr('Các tài khoản này đã có trong két.'));
       return true;
     }
     persist(current.copyWith(accounts: [...current.accounts, ...fresh]), current);
     notify(
       skipped > 0
-          ? 'Đã thêm ${fresh.length}, bỏ qua $skipped tài khoản trùng.'
+          ? tr('Đã thêm {0}, bỏ qua {1} tài khoản trùng.', [fresh.length, skipped])
           : fresh.length == 1
-          ? 'Đã thêm tài khoản.'
-          : 'Đã thêm ${fresh.length} tài khoản.',
+          ? tr('Đã thêm tài khoản.')
+          : tr('Đã thêm {0} tài khoản.', [fresh.length]),
     );
     return true;
   }
@@ -414,7 +438,7 @@ class AppController extends ChangeNotifier {
     if (current == null) return false;
     final secret = normalizeSecret(draft.secret);
     if (current.accounts.any((account) => account.id != id && account.secret == secret)) {
-      notify('Khóa này đã có trong một tài khoản khác.');
+      notify(tr('Khóa này đã có trong một tài khoản khác.'));
       return false;
     }
     try {
@@ -443,7 +467,7 @@ class AppController extends ChangeNotifier {
         ),
         current,
       );
-      notify('Đã lưu tài khoản.');
+      notify(tr('Đã lưu tài khoản.'));
       return true;
     } catch (error) {
       notify(errorMessage(error));
@@ -499,7 +523,7 @@ class AppController extends ChangeNotifier {
   Future<void> copyCode(String code) async {
     await Clipboard.setData(ClipboardData(text: code));
     HapticFeedback.selectionClick();
-    notify('Đã chép mã');
+    notify(tr('Đã chép mã'));
   }
 
   // --- Google Drive sync ----------------------------------------------------------
@@ -563,8 +587,8 @@ class AppController extends ChangeNotifier {
 
   Future<void> linkDrive(DriveLink link, String password) async {
     final current = vault;
-    if (current == null) throw const AppError('Két đang khóa.');
-    if (_syncBusy) throw const AppError('Đang đồng bộ, thử lại sau giây lát.');
+    if (current == null) throw AppError(tr('Két đang khóa.'));
+    if (_syncBusy) throw AppError(tr('Đang đồng bộ, thử lại sau giây lát.'));
     _syncBusy = true;
     try {
       final result = await runSync(current, drive.transport(link.refreshToken), SyncOptions(password: password));
@@ -578,23 +602,23 @@ class AppController extends ChangeNotifier {
       );
       _lastSyncAt = DateTime.now();
       syncStatus = SyncStatus(lastSync: DateTime.now());
-      notify(result.uploaded ? 'Đã kết nối và đồng bộ Google Drive.' : 'Đã kết nối Google Drive.');
+      notify(result.uploaded ? tr('Đã kết nối và đồng bộ Google Drive.') : tr('Đã kết nối Google Drive.'));
     } finally {
       _syncBusy = false;
     }
   }
 
   Future<void> changeSyncPassword(String next) async {
-    if (_syncBusy) throw const AppError('Đang đồng bộ, thử lại sau giây lát.');
+    if (_syncBusy) throw AppError(tr('Đang đồng bộ, thử lại sau giây lát.'));
     await _exclusiveSync(
       (link) => SyncOptions(password: next, readPasswords: [link.password, next], force: true),
       settingsFor: (link) => link.copyWith(password: next),
     );
-    notify('Đã đổi mật khẩu đồng bộ.');
+    notify(tr('Đã đổi mật khẩu đồng bộ.'));
   }
 
   Future<void> unlinkDrive() async {
-    if (await _dropLink()) notify('Đã ngắt kết nối Google Drive.');
+    if (await _dropLink()) notify(tr('Đã ngắt kết nối Google Drive.'));
   }
 
   /// Forgets the Drive link on this machine and revokes its token.
@@ -619,8 +643,8 @@ class AppController extends ChangeNotifier {
   Future<void> deleteDriveCopy({bool force = false}) async {
     final current = vault;
     final link = current?.settings.sync;
-    if (current == null || link == null) throw const AppError('Chưa kết nối Google Drive.');
-    if (_syncBusy) throw const AppError('Đang đồng bộ, thử lại sau giây lát.');
+    if (current == null || link == null) throw AppError(tr('Chưa kết nối Google Drive.'));
+    if (_syncBusy) throw AppError(tr('Đang đồng bộ, thử lại sau giây lát.'));
     _syncBusy = true;
     _syncDebounce?.cancel();
     final before = syncStatus;
@@ -640,7 +664,7 @@ class AppController extends ChangeNotifier {
       await drive.deleteSyncFiles(link.refreshToken);
       _syncAgain = false;
       await _dropLink();
-      notify('Đã xóa bản sao trên Google Drive và ngắt kết nối máy này.');
+      notify(tr('Đã xóa bản sao trên Google Drive và ngắt kết nối máy này.'));
     } catch (_) {
       syncStatus = before;
       notifyListeners();

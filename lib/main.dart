@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app/controller.dart';
 import 'core/drive.dart';
 import 'core/system_keyring.dart';
 import 'core/vault_store.dart';
+import 'l10n/l10n.dart';
 import 'ui/screens/gate_screens.dart';
 import 'ui/platform.dart';
 import 'ui/screens/home_screen.dart';
@@ -22,7 +24,11 @@ Future<void> main() async {
     drive: DriveClient(),
     theme: await readThemeChoice(),
     skin: await readSkin(),
-  )..start();
+    language: await readLanguageChoice(),
+  );
+  controller
+    ..applyLanguage()
+    ..start();
   runApp(AuthenticatorApp(controller: controller));
 }
 
@@ -34,10 +40,11 @@ class AuthenticatorApp extends StatefulWidget {
   State<AuthenticatorApp> createState() => _AuthenticatorAppState();
 }
 
-class _AuthenticatorAppState extends State<AuthenticatorApp> {
+class _AuthenticatorAppState extends State<AuthenticatorApp> with WidgetsBindingObserver {
   final _navigator = GlobalKey<NavigatorState>();
   final _home = GlobalKey<State<HomeScreen>>();
   bool _wasLocked = false;
+  AppLanguage _shownLanguage = activeLanguage;
 
   /// Phones: cover the codes while the app is in the app switcher.
   bool _covered = false;
@@ -63,13 +70,34 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> {
     super.initState();
     _lifecycle;
     c.addListener(_closeDialogsOnLock);
+    c.addListener(_followLanguage);
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     c.removeListener(_closeDialogsOnLock);
+    c.removeListener(_followLanguage);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// The system language changed while the app follows it.
+  @override
+  void didChangeLocales(List<Locale>? locales) => c.applyLanguage();
+
+  /// Text is read when a widget builds, and const widgets are not rebuilt by
+  /// their parents: after a language change every widget on screen builds again.
+  void _followLanguage() {
+    if (_shownLanguage == activeLanguage) return;
+    _shownLanguage = activeLanguage;
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    if (mounted) (context as Element).visitChildren(rebuild);
   }
 
   /// Locking hides everything: drop any open dialog along with the vault.
@@ -100,6 +128,9 @@ class _AuthenticatorAppState extends State<AuthenticatorApp> {
           title: 'Neo Authenticator',
           debugShowCheckedModeBanner: false,
           navigatorKey: _navigator,
+          locale: Locale(activeLanguage.code),
+          supportedLocales: [for (final language in AppLanguage.values) Locale(language.code)],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: buildTheme(palette),
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(

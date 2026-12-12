@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'crypto/aes_gcm.dart' show randomBytes;
 import 'models.dart';
 import 'otp.dart';
+import '../l10n/l10n.dart';
 
 /// One account from a Google Authenticator `otpauth-migration://` export.
 class MigrationAccount {
@@ -32,7 +33,7 @@ class MigrationAccount {
 // carries it here: Google Authenticator skips unknown fields, this app reads it back.
 const _fieldPeriod = 101;
 
-const _broken = AppError('Dữ liệu chuyển từ Google Authenticator bị hỏng.');
+AppError get _broken => AppError(tr('Dữ liệu chuyển từ Google Authenticator bị hỏng.'));
 
 (int, int) _readVarint(Uint8List buf, int offset) {
   var result = 0;
@@ -162,7 +163,7 @@ Uint8List base64UrlToBytes(String value) {
 
 List<MigrationAccount> parseMigrationUri(String uri) {
   final data = queryParam(uri.trim(), 'data');
-  if (data == null || data.isEmpty) throw const AppError('Mã chuyển từ Google Authenticator thiếu dữ liệu.');
+  if (data == null || data.isEmpty) throw AppError(tr('Mã chuyển từ Google Authenticator thiếu dữ liệu.'));
   Uint8List bytes;
   try {
     bytes = base64UrlToBytes(data);

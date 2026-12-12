@@ -11,10 +11,11 @@ import '../theme.dart';
 import '../widgets/dialog_shell.dart';
 import '../widgets/neon.dart';
 import 'account_dialog.dart' show ReviewRow;
+import '../../l10n/l10n.dart';
 
 String? _checkPair(String password, String again) {
-  if (password.length < 8) return 'Mật khẩu đồng bộ cần ít nhất 8 ký tự.';
-  if (password != again) return 'Mật khẩu nhập lại chưa khớp.';
+  if (password.length < 8) return tr('Mật khẩu đồng bộ cần ít nhất 8 ký tự.');
+  if (password != again) return tr('Mật khẩu nhập lại chưa khớp.');
   return null;
 }
 
@@ -149,18 +150,21 @@ class _SyncDialogState extends State<SyncDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Xóa bản sao trên Google Drive?',
+              tr('Xóa bản sao trên Google Drive?'),
               style: TextStyle(color: neon.ink, fontWeight: FontWeight.w700, fontSize: 15),
             ),
             const Gap(8),
-            const HintText(
-              'Tệp $syncFileName và mọi phiên bản Drive đang giữ bị xóa vĩnh viễn, không khôi phục được. '
-              'Trước khi xóa, tài khoản chỉ có trên Drive được gộp vào két trên máy này.',
+            HintText(
+              tr(
+                'Tệp {0} và mọi phiên bản Drive đang giữ bị xóa vĩnh viễn, không khôi phục được. Trước khi xóa, tài khoản chỉ có trên Drive được gộp vào két trên máy này.',
+                [syncFileName],
+              ),
             ),
             const Gap(6),
-            const HintText(
-              'Két trên máy này giữ nguyên, máy này ngắt kết nối Google Drive. '
-              'Máy khác còn kết nối sẽ tải bản mới lên ở lần đồng bộ sau: ngắt kết nối ở các máy đó trước.',
+            HintText(
+              tr(
+                'Két trên máy này giữ nguyên, máy này ngắt kết nối Google Drive. Máy khác còn kết nối sẽ tải bản mới lên ở lần đồng bộ sau: ngắt kết nối ở các máy đó trước.',
+              ),
             ),
           ],
         ),
@@ -168,7 +172,7 @@ class _SyncDialogState extends State<SyncDialog> {
       if (_unreadable != null) ...[
         const Gap(12),
         HintText(
-          'Không mở được bản trên Drive ($_unreadable). Vẫn xóa thì mất các tài khoản chỉ có trong bản đó.',
+          tr('Không mở được bản trên Drive ({0}). Vẫn xóa thì mất các tài khoản chỉ có trong bản đó.', [_unreadable]),
           error: true,
         ),
       ],
@@ -177,7 +181,7 @@ class _SyncDialogState extends State<SyncDialog> {
       RowActions(
         children: [
           NeonButton(
-            label: 'Thôi',
+            label: tr('Thôi'),
             onPressed: _phase != _Phase.idle
                 ? null
                 : () => setState(() {
@@ -189,10 +193,10 @@ class _SyncDialogState extends State<SyncDialog> {
           NeonButton(
             kind: NeonButtonKind.danger,
             label: _phase == _Phase.syncing
-                ? 'Đang xóa…'
+                ? tr('Đang xóa…')
                 : _unreadable != null
-                ? 'Vẫn xóa'
-                : 'Xóa vĩnh viễn',
+                ? tr('Vẫn xóa')
+                : tr('Xóa vĩnh viễn'),
             onPressed: _phase == _Phase.idle ? _deleteCopy : null,
           ),
         ],
@@ -205,7 +209,7 @@ class _SyncDialogState extends State<SyncDialog> {
     children: [
       NeonField(label: label, controller: _password, obscure: true, autofocus: true),
       const Gap(),
-      NeonField(label: 'Nhập lại', controller: _again, obscure: true),
+      NeonField(label: tr('Nhập lại'), controller: _again, obscure: true),
     ],
   );
 
@@ -219,35 +223,38 @@ class _SyncDialogState extends State<SyncDialog> {
         if (sync == null) {
           return DialogShell(
             title: 'Google Drive',
-            eyebrow: 'Đồng bộ',
+            eyebrow: tr('Đồng bộ'),
             color: neon.violet,
-            subtitle: 'Két được mã hóa bằng mật khẩu đồng bộ trước khi tải lên. Google chỉ thấy một tệp đã mã hóa.',
+            subtitle: tr('Két được mã hóa bằng mật khẩu đồng bộ trước khi tải lên. Google chỉ thấy một tệp đã mã hóa.'),
             child: !c.driveReady
-                ? const HintText(
-                    'Bản dựng này chưa có Google OAuth client. Đặt tệp google-oauth.json (hoặc client_secret_*.json) '
-                    'vào thư mục dự án rồi dựng lại ứng dụng bằng make.',
+                ? HintText(
+                    tr(
+                      'Bản dựng này chưa có Google OAuth client. Đặt tệp google-oauth.json (hoặc client_secret_*.json) vào thư mục dự án rồi dựng lại ứng dụng bằng make.',
+                    ),
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _passwordPair('Mật khẩu đồng bộ'),
+                      _passwordPair(tr('Mật khẩu đồng bộ')),
                       const Gap(10),
-                      const HintText(
-                        'Đã đồng bộ ở máy khác? Nhập đúng mật khẩu đồng bộ đã dùng ở máy đó. '
-                        'Quên mật khẩu này thì không mở được bản trên Drive.',
+                      HintText(
+                        tr(
+                          'Đã đồng bộ ở máy khác? Nhập đúng mật khẩu đồng bộ đã dùng ở máy đó. Quên mật khẩu này thì không mở được bản trên Drive.',
+                        ),
                       ),
                       if (_error != null) ...[const Gap(12), HintText(_error!, error: true)],
                       const Gap(18),
                       RowActions(
                         children: [
-                          if (_phase == _Phase.browser) NeonButton(label: 'Hủy', onPressed: c.drive.cancelLogin),
+                          if (_phase == _Phase.browser) NeonButton(label: tr('Hủy'), onPressed: c.drive.cancelLogin),
                           NeonButton(
                             kind: NeonButtonKind.primary,
                             color: neon.violet,
                             label: switch (_phase) {
-                              _Phase.browser => 'Đang chờ đăng nhập trong trình duyệt…',
-                              _Phase.syncing => 'Đang đồng bộ…',
-                              _Phase.idle => _pending != null ? 'Thử lại với mật khẩu này' : 'Kết nối Google Drive',
+                              _Phase.browser => tr('Đang chờ đăng nhập trong trình duyệt…'),
+                              _Phase.syncing => tr('Đang đồng bộ…'),
+                              _Phase.idle =>
+                                _pending != null ? tr('Thử lại với mật khẩu này') : tr('Kết nối Google Drive'),
                             },
                             onPressed: _phase == _Phase.idle ? _connect : null,
                           ),
@@ -261,7 +268,7 @@ class _SyncDialogState extends State<SyncDialog> {
         final status = c.syncStatus;
         return DialogShell(
           title: 'Google Drive',
-          eyebrow: 'Đồng bộ',
+          eyebrow: tr('Đồng bộ'),
           color: neon.violet,
           width: 580,
           child: Column(
@@ -279,7 +286,7 @@ class _SyncDialogState extends State<SyncDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            sync.email.isEmpty ? 'Tài khoản Google' : sync.email,
+                            sync.email.isEmpty ? tr('Tài khoản Google') : sync.email,
                             style: TextStyle(color: neon.ink, fontWeight: FontWeight.w700, fontSize: 14.5),
                           ),
                           const Gap(4),
@@ -292,7 +299,7 @@ class _SyncDialogState extends State<SyncDialog> {
                     ),
                     const SizedBox(width: 12),
                     NeonButton(
-                      label: 'Đồng bộ ngay',
+                      label: tr('Đồng bộ ngay'),
                       small: true,
                       kind: NeonButtonKind.primary,
                       color: neon.lime,
@@ -302,8 +309,10 @@ class _SyncDialogState extends State<SyncDialog> {
                 ),
               ),
               const Gap(12),
-              const HintText(
-                'Tự đồng bộ khi bạn thay đổi két, khi mở lại cửa sổ và mỗi 5 phút. Tệp trên Drive: $syncFileName.',
+              HintText(
+                tr('Tự đồng bộ khi bạn thay đổi két, khi mở lại cửa sổ và mỗi 5 phút. Tệp trên Drive: {0}.', [
+                  syncFileName,
+                ]),
               ),
               const Gap(16),
               if (_restoring) ...[
@@ -312,7 +321,7 @@ class _SyncDialogState extends State<SyncDialog> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: NeonButton(
-                    label: '← Đóng phần khôi phục',
+                    label: tr('← Đóng phần khôi phục'),
                     kind: NeonButtonKind.text,
                     onPressed: () => setState(() => _restoring = false),
                   ),
@@ -320,26 +329,26 @@ class _SyncDialogState extends State<SyncDialog> {
               ] else if (_deleting) ...[
                 _deletePanel(neon),
               ] else if (_changing) ...[
-                _passwordPair('Mật khẩu đồng bộ mới'),
+                _passwordPair(tr('Mật khẩu đồng bộ mới')),
                 const Gap(10),
                 HintText(
                   status.passwordProblem
-                      ? 'Nếu mật khẩu đã đổi ở máy khác, nhập mật khẩu đó tại đây.'
-                      : 'Bản trên Drive sẽ được mã hóa lại. Các máy khác cần nhập mật khẩu mới.',
+                      ? tr('Nếu mật khẩu đã đổi ở máy khác, nhập mật khẩu đó tại đây.')
+                      : tr('Bản trên Drive sẽ được mã hóa lại. Các máy khác cần nhập mật khẩu mới.'),
                 ),
                 if (_error != null) ...[const Gap(12), HintText(_error!, error: true)],
                 const Gap(16),
                 RowActions(
                   children: [
                     NeonButton(
-                      label: 'Thôi',
+                      label: tr('Thôi'),
                       onPressed: () => setState(() {
                         _changing = false;
                         _error = null;
                       }),
                     ),
                     NeonButton(
-                      label: _phase == _Phase.syncing ? 'Đang lưu…' : 'Lưu mật khẩu đồng bộ',
+                      label: _phase == _Phase.syncing ? tr('Đang lưu…') : tr('Lưu mật khẩu đồng bộ'),
                       kind: NeonButtonKind.primary,
                       color: neon.violet,
                       onPressed: _phase == _Phase.idle ? _changePassword : null,
@@ -352,15 +361,15 @@ class _SyncDialogState extends State<SyncDialog> {
                   end: false,
                   children: [
                     NeonButton(
-                      label: 'Khôi phục từ bản đã đồng bộ',
+                      label: tr('Khôi phục từ bản đã đồng bộ'),
                       onPressed: () => setState(() {
                         _restoring = true;
                         _error = null;
                       }),
                     ),
-                    NeonButton(label: 'Đổi mật khẩu đồng bộ', onPressed: () => setState(() => _changing = true)),
+                    NeonButton(label: tr('Đổi mật khẩu đồng bộ'), onPressed: () => setState(() => _changing = true)),
                     NeonButton(
-                      label: 'Xóa bản trên Drive',
+                      label: tr('Xóa bản trên Drive'),
                       kind: NeonButtonKind.danger,
                       onPressed: _phase != _Phase.idle
                           ? null
@@ -370,7 +379,7 @@ class _SyncDialogState extends State<SyncDialog> {
                             }),
                     ),
                     NeonButton(
-                      label: 'Ngắt kết nối',
+                      label: tr('Ngắt kết nối'),
                       kind: NeonButtonKind.danger,
                       onPressed: _phase != _Phase.idle
                           ? null
@@ -384,7 +393,7 @@ class _SyncDialogState extends State<SyncDialog> {
                   ],
                 ),
                 const Gap(10),
-                const HintText('Ngắt kết nối không xóa két trên máy này, cũng không xóa tệp trên Drive.'),
+                HintText(tr('Ngắt kết nối không xóa két trên máy này, cũng không xóa tệp trên Drive.')),
               ],
             ],
           ),
@@ -396,7 +405,7 @@ class _SyncDialogState extends State<SyncDialog> {
 
 String _when(DriveRevision revision) {
   final raw = revision.modifiedTime;
-  if (raw == null) return 'Không rõ thời điểm';
+  if (raw == null) return tr('Không rõ thời điểm');
   final date = DateTime.tryParse(raw)?.toLocal();
   if (date == null) return raw;
   return '${twoDigits(date.day)}/${twoDigits(date.month)}/${date.year} ${timeHm(date)}';
@@ -489,7 +498,7 @@ class _RestorePanelState extends State<RestorePanel> {
       setState(() {
         if (error is SyncPasswordError && raw != null) {
           _locked = (revision: revision, raw: raw);
-          _error = 'Bản này được mã hóa bằng mật khẩu đồng bộ khác. Nhập mật khẩu đã dùng lúc đó.';
+          _error = tr('Bản này được mã hóa bằng mật khẩu đồng bộ khác. Nhập mật khẩu đã dùng lúc đó.');
         } else {
           _error = errorMessage(error);
         }
@@ -510,7 +519,9 @@ class _RestorePanelState extends State<RestorePanel> {
       await _open(locked.revision, locked.raw, [_password.text]);
     } catch (error) {
       if (mounted) {
-        setState(() => _error = error is SyncPasswordError ? 'Mật khẩu không mở được bản này.' : errorMessage(error));
+        setState(
+          () => _error = error is SyncPasswordError ? tr('Mật khẩu không mở được bản này.') : errorMessage(error),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = null);
@@ -535,7 +546,7 @@ class _RestorePanelState extends State<RestorePanel> {
     if (chosen.isEmpty) return;
     c.addDrafts([for (final account in chosen) toDraft(account)]);
     setState(() {
-      _done = chosen.length == 1 ? 'Đã thêm lại 1 tài khoản.' : 'Đã thêm lại ${chosen.length} tài khoản.';
+      _done = chosen.length == 1 ? tr('Đã thêm lại 1 tài khoản.') : tr('Đã thêm lại {0} tài khoản.', [chosen.length]);
       _opened = null;
     });
   }
@@ -550,13 +561,18 @@ class _RestorePanelState extends State<RestorePanel> {
       final count = opened.missing.where((account) => _picked.contains(account.id)).length;
       body.addAll([
         HintText(
-          'Bản lúc ${_when(opened.revision)} có ${opened.total} tài khoản'
-          '${opened.missing.isNotEmpty ? ', ${opened.missing.length} tài khoản chưa có trong két.' : '. Mọi tài khoản trong bản này đều đã có trong két.'}',
+          tr('Bản lúc {0} có {1} tài khoản{2}', [
+            _when(opened.revision),
+            opened.total,
+            opened.missing.isNotEmpty
+                ? tr(', {0} tài khoản chưa có trong két.', [opened.missing.length])
+                : tr('. Mọi tài khoản trong bản này đều đã có trong két.'),
+          ]),
         ),
         const Gap(12),
         for (final account in opened.missing)
           ReviewRow(
-            title: account.issuer.isEmpty ? 'Tài khoản' : account.issuer,
+            title: account.issuer.isEmpty ? tr('Tài khoản') : account.issuer,
             subtitle: account.label,
             checked: _picked.contains(account.id),
             color: neon.amber,
@@ -573,14 +589,14 @@ class _RestorePanelState extends State<RestorePanel> {
           children: [
             if (opened.missing.isNotEmpty)
               NeonButton(
-                label: count > 0 ? 'Thêm lại $count tài khoản' : 'Chọn tài khoản để thêm',
+                label: count > 0 ? tr('Thêm lại {0} tài khoản', [count]) : tr('Chọn tài khoản để thêm'),
                 kind: NeonButtonKind.primary,
                 color: neon.amber,
                 onPressed: count > 0 ? _restore : null,
               ),
-            NeonButton(label: 'Lưu tệp về máy', onPressed: _saveCopy),
+            NeonButton(label: tr('Lưu tệp về máy'), onPressed: _saveCopy),
             NeonButton(
-              label: 'Quay lại',
+              label: tr('Quay lại'),
               onPressed: () => setState(() {
                 _opened = null;
                 _error = null;
@@ -589,26 +605,27 @@ class _RestorePanelState extends State<RestorePanel> {
           ],
         ),
         const Gap(10),
-        const HintText('Tệp lưu về máy vẫn được mã hóa. Mở lại bằng "Nhập bản sao" với mật khẩu đồng bộ.'),
+        HintText(tr('Tệp lưu về máy vẫn được mã hóa. Mở lại bằng "Nhập bản sao" với mật khẩu đồng bộ.')),
       ]);
     } else {
       final revisions = _revisions;
       body.addAll([
-        const HintText(
-          'Google Drive giữ các phiên bản trước của tệp đồng bộ trong khoảng 30 ngày. '
-          'Mở một bản để thêm lại tài khoản đã xóa, hoặc lưu bản đó về máy.',
+        HintText(
+          tr(
+            'Google Drive giữ các phiên bản trước của tệp đồng bộ trong khoảng 30 ngày. Mở một bản để thêm lại tài khoản đã xóa, hoặc lưu bản đó về máy.',
+          ),
         ),
         const Gap(12),
         if (revisions == null)
           Align(
             alignment: Alignment.centerLeft,
             child: NeonButton(
-              label: _busy == 'list' ? 'Đang tải danh sách…' : 'Xem các bản đã đồng bộ',
+              label: _busy == 'list' ? tr('Đang tải danh sách…') : tr('Xem các bản đã đồng bộ'),
               onPressed: _busy != null ? null : _loadList,
             ),
           )
         else if (revisions.isEmpty)
-          const HintText('Chưa có bản nào trên Google Drive.')
+          HintText(tr('Chưa có bản nào trên Google Drive.'))
         else
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 260),
@@ -618,7 +635,7 @@ class _RestorePanelState extends State<RestorePanel> {
                 for (var i = 0; i < revisions.length && i < _shown; i++)
                   _RevisionRow(
                     when: _when(revisions[i]),
-                    trailing: _busy == revisions[i].id ? 'Đang mở…' : (i == 0 ? 'Bản hiện tại' : 'Mở'),
+                    trailing: _busy == revisions[i].id ? tr('Đang mở…') : (i == 0 ? tr('Bản hiện tại') : tr('Mở')),
                     onTap: _busy != null ? null : () => _choose(revisions[i]),
                   ),
               ],
@@ -627,7 +644,7 @@ class _RestorePanelState extends State<RestorePanel> {
         if (_locked != null) ...[
           const Gap(12),
           NeonField(
-            label: 'Mật khẩu đồng bộ của bản lúc ${_when(_locked!.revision)}',
+            label: tr('Mật khẩu đồng bộ của bản lúc {0}', [_when(_locked!.revision)]),
             controller: _password,
             obscure: true,
             autofocus: true,
@@ -638,7 +655,7 @@ class _RestorePanelState extends State<RestorePanel> {
           Align(
             alignment: Alignment.centerRight,
             child: NeonButton(
-              label: 'Mở bản này',
+              label: tr('Mở bản này'),
               kind: NeonButtonKind.primary,
               onPressed: _busy != null || _password.text.isEmpty ? null : _unlock,
             ),
