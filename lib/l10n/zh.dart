@@ -391,6 +391,7 @@ const Map<String, String> zh = {
   'Khóa ứng dụng bằng {0}': '使用{0}锁定应用',
   'Máy chưa đặt mã khóa màn hình nên chưa bật được.': '设备尚未设置锁屏密码，暂时无法开启。',
   'Mở ứng dụng phải qua {0} hoặc mã khóa máy.': '打开应用需通过{0}或设备密码验证。',
+  'Mở ứng dụng phải qua mã khóa máy.': '打开应用需通过设备密码验证。',
   'Khóa lại khi rời ứng dụng': '离开应用后重新锁定',
   'Sau 1 phút': '1 分钟后',
   'Sau 5 phút': '5 分钟后',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/controller.dart';
+import '../../core/device_auth.dart';
 import '../../core/models.dart';
 import '../theme.dart';
 import 'dialog_shell.dart';
@@ -58,7 +59,11 @@ class _AppLockControlsState extends State<AppLockControls> {
             if (info != null && !info.available && !settings.appLock)
               HintText(tr('Máy chưa đặt mã khóa màn hình nên chưa bật được.'))
             else if (!settings.appLock)
-              HintText(tr('Mở ứng dụng phải qua {0} hoặc mã khóa máy.', [label])),
+              HintText(
+                info?.method == DeviceAuthMethod.passcode
+                    ? tr('Mở ứng dụng phải qua mã khóa máy.')
+                    : tr('Mở ứng dụng phải qua {0} hoặc mã khóa máy.', [label]),
+              ),
             if (_error != null) ...[const Gap(4), HintText(_error!, error: true)],
             if (settings.appLock) ...[
               const Gap(6),

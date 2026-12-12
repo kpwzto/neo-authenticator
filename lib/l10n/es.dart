@@ -425,6 +425,7 @@ const Map<String, String> es = {
   'Máy chưa đặt mã khóa màn hình nên chưa bật được.':
       'No se puede activar porque el dispositivo no tiene código de bloqueo de pantalla.',
   'Mở ứng dụng phải qua {0} hoặc mã khóa máy.': 'Para abrir la app se necesita {0} o el código del dispositivo.',
+  'Mở ứng dụng phải qua mã khóa máy.': 'Para abrir la app se necesita el código del dispositivo.',
   'Khóa lại khi rời ứng dụng': 'Bloquear al salir de la app',
   'Sau 1 phút': 'Tras 1 minuto',
   'Sau 5 phút': 'Tras 5 minutos',

@@ -399,6 +399,7 @@ const Map<String, String> ko = {
   'Khóa ứng dụng bằng {0}': '{0}(으)로 앱 잠금',
   'Máy chưa đặt mã khóa màn hình nên chưa bật được.': '기기에 화면 잠금 암호가 없어 켤 수 없습니다.',
   'Mở ứng dụng phải qua {0} hoặc mã khóa máy.': '앱을 열려면 {0} 또는 기기 암호가 필요합니다.',
+  'Mở ứng dụng phải qua mã khóa máy.': '앱을 열려면 기기 암호가 필요합니다.',
   'Khóa lại khi rời ứng dụng': '앱을 벗어나면 다시 잠금',
   'Sau 1 phút': '1분 후',
   'Sau 5 phút': '5분 후',

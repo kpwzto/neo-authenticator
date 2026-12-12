@@ -415,6 +415,7 @@ const Map<String, String> en = {
   'Máy chưa đặt mã khóa màn hình nên chưa bật được.':
       'This device has no screen passcode, so this can\'t be turned on yet.',
   'Mở ứng dụng phải qua {0} hoặc mã khóa máy.': 'Opening the app requires {0} or the device passcode.',
+  'Mở ứng dụng phải qua mã khóa máy.': 'Opening the app requires the device passcode.',
   'Khóa lại khi rời ứng dụng': 'Lock again when leaving the app',
   'Sau 1 phút': 'After 1 minute',
   'Sau 5 phút': 'After 5 minutes',
