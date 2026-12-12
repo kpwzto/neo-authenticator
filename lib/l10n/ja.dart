@@ -397,6 +397,7 @@ const Map<String, String> ja = {
   'Khóa ứng dụng bằng {0}': '{0}でアプリをロック',
   'Máy chưa đặt mã khóa màn hình nên chưa bật được.': 'デバイスに画面ロックのパスコードが設定されていないため、オンにできません。',
   'Mở ứng dụng phải qua {0} hoặc mã khóa máy.': 'アプリを開くには{0}またはデバイスのパスコードが必要です。',
+  'Mở ứng dụng phải qua mã khóa máy.': 'アプリを開くにはデバイスのパスコードが必要です。',
   'Khóa lại khi rời ứng dụng': 'アプリを離れたら再ロック',
   'Sau 1 phút': '1分後',
   'Sau 5 phút': '5分後',
