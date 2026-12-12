@@ -103,8 +103,11 @@ Trả lời None/No cho mọi câu → 4+. Không có nội dung do người dù
 - Trước khi gửi duyệt: chuyển màn hình chấp thuận OAuth của Google sang chế độ chính thức (In production),
   nếu không người duyệt không đăng nhập Drive được.
 
-## Ảnh chụp màn hình (chưa có)
+## Ảnh chụp màn hình
 
-- iPhone 6.9": 1320 × 2868 (chụp trên simulator iPhone Pro Max), 3–10 ảnh.
-- iPad 13": 2064 × 2752, bắt buộc vì ứng dụng hỗ trợ iPad.
-- Bộ ảnh trong `store/graphics/` là 1080 × 1920 cho Google Play, App Store không nhận kích thước này.
+Trong `store/graphics/ios/`, chụp trên simulator với dữ liệu mẫu, giao diện tiếng Anh, JPEG không có kênh alpha:
+
+- iPhone 6.9" (1320 × 2868): `iphone-1-home`, `iphone-2-import`, `iphone-3-export`, `iphone-4-settings`
+- iPad 13" (2064 × 2752): `ipad-1-home`, `ipad-2-import`, `ipad-3-export`, `ipad-4-settings`
+
+Bộ ảnh trong `store/graphics/` (1080 × 1920) là của Google Play, App Store không nhận kích thước này.
