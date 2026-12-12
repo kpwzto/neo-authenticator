@@ -10,6 +10,7 @@ import '../core/merge.dart';
 import '../core/models.dart';
 import '../core/otp.dart';
 import '../core/sync.dart';
+import '../core/uptime.dart';
 import '../core/vault_codec.dart';
 import '../core/vault_store.dart';
 import '../ui/theme.dart';
@@ -44,13 +45,19 @@ class AppController extends ChangeNotifier {
     required ThemeChoice theme,
     Skin skin = Skin.neon,
     DeviceAuth? deviceAuth,
+    Duration? Function()? uptime,
   }) : _theme = theme,
        _skin = skin,
-       deviceAuth = deviceAuth ?? LocalDeviceAuth();
+       deviceAuth = deviceAuth ?? LocalDeviceAuth(),
+       _uptime = uptime ?? timeSinceBoot;
 
   final VaultStore store;
   final DriveClient drive;
   final DeviceAuth deviceAuth;
+
+  /// Time since boot: the app-lock delay must not follow the wall clock, which
+  /// anyone holding the unlocked phone can set back.
+  final Duration? Function() _uptime;
 
   bool booting = true;
   String? bootError;
@@ -61,7 +68,7 @@ class AppController extends ChangeNotifier {
   bool appLocked = false;
   DeviceAuthInfo? deviceAuthInfo;
   bool _authenticating = false;
-  DateTime? _backgroundAt;
+  Duration? _backgroundAt;
   VaultData? vault;
   SyncStatus syncStatus = const SyncStatus();
   String? toast;
@@ -330,7 +337,14 @@ class AppController extends ChangeNotifier {
       appLocked = true;
       notifyListeners();
     } else {
-      _backgroundAt ??= DateTime.now();
+      final now = _uptime();
+      if (now == null) {
+        // No trustworthy clock to measure the delay with: lock right away.
+        appLocked = true;
+        notifyListeners();
+      } else {
+        _backgroundAt ??= now;
+      }
     }
   }
 
@@ -339,7 +353,8 @@ class AppController extends ChangeNotifier {
     _backgroundAt = null;
     if (since == null || !appLockOn || appLocked) return;
     final after = Duration(seconds: vault?.settings.lockAfter ?? 0);
-    if (DateTime.now().difference(since) >= after) {
+    final now = _uptime();
+    if (now == null || now < since || now - since >= after) {
       appLocked = true;
       notifyListeners();
     }

@@ -28,6 +28,9 @@ class AccountDialog extends StatefulWidget {
     required this.onSubmit,
     this.initial,
     this.incoming,
+    this.hasPassphrase = false,
+    this.verifyPassphrase,
+    this.confirmOwner,
   });
 
   final bool editing;
@@ -37,6 +40,13 @@ class AccountDialog extends StatefulWidget {
   final List<String>? incoming;
   final ValueNotifier<int> clock;
   final SubmitDrafts onSubmit;
+
+  /// Editing keeps the secret hidden until the owner proves who they are, the
+  /// same way the QR export does: the vault passphrase when there is one,
+  /// otherwise Face ID / fingerprint when the app lock is on.
+  final bool hasPassphrase;
+  final Future<void> Function(String passphrase)? verifyPassphrase;
+  final Future<bool> Function()? confirmOwner;
 
   @override
   State<AccountDialog> createState() => _AccountDialogState();
@@ -51,6 +61,15 @@ class _AccountDialogState extends State<AccountDialog> {
   late final _period = TextEditingController(text: '${_form.period}');
   late final _counter = TextEditingController(text: '${_form.counter ?? 0}');
   final _link = TextEditingController();
+  final _gatePassword = TextEditingController();
+  final _gateFocus = FocusNode();
+
+  /// The secret of an existing account stays masked until [_requestSecret] succeeds.
+  late bool _secretShown = !widget.editing;
+  bool _asking = false;
+  bool _gateBusy = false;
+  String? _gateError;
+  VoidCallback? _afterReveal;
   List<AccountDraft>? _found;
   List<bool> _picked = [];
   String? _error;
@@ -86,10 +105,105 @@ class _AccountDialogState extends State<AccountDialog> {
 
   @override
   void dispose() {
-    for (final c in [_issuer, _label, _secret, _period, _counter, _link]) {
+    for (final c in [_issuer, _label, _secret, _period, _counter, _link, _gatePassword]) {
       c.dispose();
     }
+    _gateFocus.dispose();
     super.dispose();
+  }
+
+  /// Runs [then] once the secret may be shown, asking for proof first if needed.
+  Future<void> _requestSecret({VoidCallback? then}) async {
+    if (_secretShown) {
+      then?.call();
+      return;
+    }
+    if (widget.hasPassphrase && widget.verifyPassphrase != null) {
+      setState(() {
+        _asking = true;
+        _gateError = null;
+        _afterReveal = then;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _gateFocus.requestFocus();
+      });
+      return;
+    }
+    final confirm = widget.confirmOwner;
+    if (confirm != null && !await confirm()) return;
+    if (!mounted) return;
+    setState(() => _secretShown = true);
+    then?.call();
+  }
+
+  Future<void> _checkGate() async {
+    setState(() {
+      _gateBusy = true;
+      _gateError = null;
+    });
+    try {
+      await widget.verifyPassphrase!(_gatePassword.text);
+      if (!mounted) return;
+      final then = _afterReveal;
+      setState(() {
+        _secretShown = true;
+        _asking = false;
+        _afterReveal = null;
+      });
+      then?.call();
+    } catch (error) {
+      if (mounted) setState(() => _gateError = errorMessage(error));
+    } finally {
+      _gatePassword.clear();
+      if (mounted) setState(() => _gateBusy = false);
+    }
+  }
+
+  Widget _hiddenSecret(Neon neon) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const NeonLabel('Khóa bí mật'),
+        const Gap(6),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '••••  ••••  ••••  ••••',
+                style: TextStyle(color: neon.inkDim, fontSize: 16, letterSpacing: 2),
+              ),
+            ),
+            if (!_asking)
+              NeonButton(
+                label: 'Hiện',
+                kind: NeonButtonKind.text,
+                color: neon.violet,
+                onPressed: () => _requestSecret(),
+              ),
+          ],
+        ),
+        if (_asking) ...[
+          const Gap(8),
+          NeonField(
+            label: 'Mật khẩu két',
+            controller: _gatePassword,
+            focusNode: _gateFocus,
+            obscure: true,
+            onSubmitted: (_) => _gateBusy ? null : _checkGate(),
+          ),
+          if (_gateError != null) ...[const Gap(8), HintText(_gateError!, error: true)],
+          const Gap(8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: NeonButton(
+              label: _gateBusy ? 'Đang kiểm tra…' : 'Xác nhận',
+              color: neon.amber,
+              onPressed: _gateBusy ? null : _checkGate,
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   void _sync() {
@@ -321,15 +435,18 @@ class _AccountDialogState extends State<AccountDialog> {
           onSubmitted: (_) => _saveManual(),
         ),
         const Gap(),
-        NeonField(
-          label: 'Khóa bí mật',
-          controller: _secret,
-          mono: true,
-          hint: 'JBSWY3DPEHPK3PXP',
-          textCapitalization: TextCapitalization.characters,
-          onChanged: (_) => setState(_sync),
-          onSubmitted: (_) => _saveManual(),
-        ),
+        if (_secretShown)
+          NeonField(
+            label: 'Khóa bí mật',
+            controller: _secret,
+            mono: true,
+            hint: 'JBSWY3DPEHPK3PXP',
+            textCapitalization: TextCapitalization.characters,
+            onChanged: (_) => setState(_sync),
+            onSubmitted: (_) => _saveManual(),
+          )
+        else
+          _hiddenSecret(neon),
         const Gap(),
         _Advanced(
           open: _showAdvanced,
@@ -457,7 +574,7 @@ class _AccountDialogState extends State<AccountDialog> {
               label: _copiedLink ? 'Đã chép liên kết thiết lập' : 'Chép liên kết thiết lập',
               kind: NeonButtonKind.text,
               color: neon.violet,
-              onPressed: _copySetupLink,
+              onPressed: () => _requestSecret(then: _copySetupLink),
             ),
           ),
         ],

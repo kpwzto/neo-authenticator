@@ -26,6 +26,9 @@ class AppActions {
         initial: editing,
         incoming: incoming,
         clock: c.clock,
+        hasPassphrase: c.hasPassphrase,
+        verifyPassphrase: c.verifyPassphrase,
+        confirmOwner: () => c.confirmOwner('Xác nhận để hiện khóa bí mật'),
         onSubmit: (drafts) {
           if (editing != null) {
             if (drafts.isEmpty) return false;
