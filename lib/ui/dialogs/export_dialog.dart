@@ -14,6 +14,7 @@ import '../widgets/account_card.dart' show accentFor;
 import '../widgets/dialog_shell.dart';
 import '../widgets/neon.dart';
 import '../widgets/qr_code_view.dart';
+import '../../l10n/l10n.dart';
 
 enum _Stage { pick, file, gate, qr }
 
@@ -120,11 +121,11 @@ class _ExportDialogState extends State<ExportDialog> {
   Future<void> _exportFile() async {
     setState(() => _error = null);
     if (_password.text.length < 8) {
-      setState(() => _error = 'Mật khẩu bản sao cần ít nhất 8 ký tự.');
+      setState(() => _error = tr('Mật khẩu bản sao cần ít nhất 8 ký tự.'));
       return;
     }
     if (_password.text != _again.text) {
-      setState(() => _error = 'Mật khẩu nhập lại chưa khớp.');
+      setState(() => _error = tr('Mật khẩu nhập lại chưa khớp.'));
       return;
     }
     setState(() => _busy = true);
@@ -151,31 +152,31 @@ class _ExportDialogState extends State<ExportDialog> {
     final neon = context.neon;
     return switch (_stage) {
       _Stage.pick => DialogShell(
-        title: 'Xuất bản sao',
-        subtitle:
-            'Chọn tài khoản cần xuất. Vài tài khoản: hiện mã QR để máy khác quét ngay. '
-            'Toàn bộ két: lưu tệp mã hóa bằng mật khẩu.',
+        title: tr('Xuất bản sao'),
+        subtitle: tr(
+          'Chọn tài khoản cần xuất. Vài tài khoản: hiện mã QR để máy khác quét ngay. Toàn bộ két: lưu tệp mã hóa bằng mật khẩu.',
+        ),
         color: neon.lime,
         child: _pick(neon),
       ),
       _Stage.file => DialogShell(
-        title: 'Lưu tệp mã hóa',
-        subtitle: 'Tệp được mã hóa bằng mật khẩu bạn đặt. Dùng mật khẩu đó khi nhập lại trên máy khác.',
+        title: tr('Lưu tệp mã hóa'),
+        subtitle: tr('Tệp được mã hóa bằng mật khẩu bạn đặt. Dùng mật khẩu đó khi nhập lại trên máy khác.'),
         color: neon.lime,
         child: _file(neon),
       ),
       _Stage.gate => DialogShell(
-        eyebrow: 'Bảo mật',
-        title: 'Xác nhận mật khẩu',
-        subtitle: 'Mã QR chứa khóa bí mật chưa mã hóa. Nhập mật khẩu két để hiện mã.',
+        eyebrow: tr('Bảo mật'),
+        title: tr('Xác nhận mật khẩu'),
+        subtitle: tr('Mã QR chứa khóa bí mật chưa mã hóa. Nhập mật khẩu két để hiện mã.'),
         color: neon.amber,
         child: _gate(neon),
       ),
       _Stage.qr => DialogShell(
-        title: 'Mã QR chuyển tài khoản',
-        subtitle:
-            'Trên máy kia, mở Neo Authenticator (hoặc Google Authenticator) và quét lần lượt từng mã. '
-            'Mã chứa khóa bí mật chưa mã hóa: không chụp màn hình gửi đi.',
+        title: tr('Mã QR chuyển tài khoản'),
+        subtitle: tr(
+          'Trên máy kia, mở Neo Authenticator (hoặc Google Authenticator) và quét lần lượt từng mã. Mã chứa khóa bí mật chưa mã hóa: không chụp màn hình gửi đi.',
+        ),
         color: neon.cyan,
         child: _qr(neon),
       ),
@@ -185,7 +186,7 @@ class _ExportDialogState extends State<ExportDialog> {
   // --- choose ------------------------------------------------------------------------
 
   Widget _pick(Neon neon) {
-    if (_all.isEmpty) return const HintText('Két đang trống, chưa có gì để xuất.');
+    if (_all.isEmpty) return HintText(tr('Két đang trống, chưa có gì để xuất.'));
     final needle = fold(_query.text.trim());
     final visible = needle.isEmpty ? _all : _all.where((a) => fold('${a.issuer} ${a.label}').contains(needle)).toList();
     final count = _selected.length;
@@ -197,12 +198,12 @@ class _ExportDialogState extends State<ExportDialog> {
           children: [
             Expanded(
               child: Text(
-                'Đã chọn $count / ${_all.length}',
+                tr('Đã chọn {0} / {1}', [count, _all.length]),
                 style: TextStyle(color: neon.ink, fontSize: 15, fontWeight: FontWeight.w600),
               ),
             ),
             NeonButton(
-              label: _allChosen ? 'Bỏ chọn tất cả' : 'Chọn tất cả',
+              label: _allChosen ? tr('Bỏ chọn tất cả') : tr('Chọn tất cả'),
               small: true,
               color: neon.lime,
               onPressed: () => setState(() {
@@ -228,7 +229,7 @@ class _ExportDialogState extends State<ExportDialog> {
             border: Border.all(color: neon.panelEdge),
           ),
           child: visible.isEmpty
-              ? const Center(child: HintText('Không có tài khoản khớp.'))
+              ? Center(child: HintText(tr('Không có tài khoản khớp.')))
               : ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: ListView.builder(
@@ -254,18 +255,18 @@ class _ExportDialogState extends State<ExportDialog> {
         RowActions(
           children: _allChosen
               ? [
-                  NeonButton(label: 'Mã QR', icon: Icons.qr_code_2_rounded, onPressed: _showQr),
+                  NeonButton(label: tr('Mã QR'), icon: Icons.qr_code_2_rounded, onPressed: _showQr),
                   NeonButton(
-                    label: 'Lưu tệp mã hóa',
+                    label: tr('Lưu tệp mã hóa'),
                     kind: NeonButtonKind.primary,
                     color: neon.lime,
                     onPressed: () => _go(_Stage.file),
                   ),
                 ]
               : [
-                  NeonButton(label: 'Lưu tệp', onPressed: count == 0 ? null : () => _go(_Stage.file)),
+                  NeonButton(label: tr('Lưu tệp'), onPressed: count == 0 ? null : () => _go(_Stage.file)),
                   NeonButton(
-                    label: 'Hiện mã QR',
+                    label: tr('Hiện mã QR'),
                     icon: Icons.qr_code_2_rounded,
                     kind: NeonButtonKind.primary,
                     color: neon.cyan,
@@ -284,18 +285,24 @@ class _ExportDialogState extends State<ExportDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HintText(_allChosen ? 'Toàn bộ $count tài khoản.' : '$count / ${_all.length} tài khoản đã chọn.'),
+        HintText(
+          _allChosen ? tr('Toàn bộ {0} tài khoản.', [count]) : tr('{0} / {1} tài khoản đã chọn.', [count, _all.length]),
+        ),
         const Gap(14),
-        NeonField(label: 'Mật khẩu tệp', controller: _password, obscure: true, autofocus: true),
+        NeonField(label: tr('Mật khẩu tệp'), controller: _password, obscure: true, autofocus: true),
         const Gap(),
-        NeonField(label: 'Nhập lại', controller: _again, obscure: true, onSubmitted: (_) => _exportFile()),
+        NeonField(label: tr('Nhập lại'), controller: _again, obscure: true, onSubmitted: (_) => _exportFile()),
         if (_error != null) ...[const Gap(12), HintText(_error!, error: true)],
         const Gap(18),
         RowActions(
           children: [
-            NeonButton(label: 'Quay lại', kind: NeonButtonKind.text, onPressed: _busy ? null : () => _go(_Stage.pick)),
             NeonButton(
-              label: _busy ? 'Đang mã hóa…' : 'Lưu tệp',
+              label: tr('Quay lại'),
+              kind: NeonButtonKind.text,
+              onPressed: _busy ? null : () => _go(_Stage.pick),
+            ),
+            NeonButton(
+              label: _busy ? tr('Đang mã hóa…') : tr('Lưu tệp'),
               kind: NeonButtonKind.primary,
               color: neon.lime,
               onPressed: _busy ? null : _exportFile,
@@ -313,7 +320,7 @@ class _ExportDialogState extends State<ExportDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NeonField(
-          label: 'Mật khẩu két',
+          label: tr('Mật khẩu két'),
           controller: _password,
           obscure: true,
           autofocus: true,
@@ -323,9 +330,13 @@ class _ExportDialogState extends State<ExportDialog> {
         const Gap(18),
         RowActions(
           children: [
-            NeonButton(label: 'Quay lại', kind: NeonButtonKind.text, onPressed: _busy ? null : () => _go(_Stage.pick)),
             NeonButton(
-              label: _busy ? 'Đang kiểm tra…' : 'Hiện mã QR',
+              label: tr('Quay lại'),
+              kind: NeonButtonKind.text,
+              onPressed: _busy ? null : () => _go(_Stage.pick),
+            ),
+            NeonButton(
+              label: _busy ? tr('Đang kiểm tra…') : tr('Hiện mã QR'),
               kind: NeonButtonKind.primary,
               color: neon.amber,
               onPressed: _busy ? null : _checkPassphrase,
@@ -348,13 +359,13 @@ class _ExportDialogState extends State<ExportDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (sizes.isNotEmpty) ...[
-          const NeonLabel('Số tài khoản mỗi mã QR'),
+          NeonLabel(tr('Số tài khoản mỗi mã QR')),
           const Gap(8),
           NeonSegmented<int>(
             value: _perCode,
             dense: true,
             color: neon.cyan,
-            options: [(0, 'Một mã'), for (final n in sizes) (n, '$n')],
+            options: [(0, tr('Một mã')), for (final n in sizes) (n, '$n')],
             onChanged: (value) => setState(() {
               _perCode = value;
               _part = 0;
@@ -363,14 +374,14 @@ class _ExportDialogState extends State<ExportDialog> {
           ),
           if (_perCode == 0 && total > 1) ...[
             const Gap(8),
-            HintText('$count tài khoản quá nhiều cho một mã, đã chia thành $total phần.'),
+            HintText(tr('{0} tài khoản quá nhiều cho một mã, đã chia thành {1} phần.', [count, total])),
           ],
           const Gap(16),
         ],
         if (total > 1) ...[
           Row(
             children: [
-              Eyebrow('Phần ${_part + 1} / $total', color: neon.magenta),
+              Eyebrow(tr('Phần {0} / {1}', [_part + 1, total]), color: neon.magenta),
               const Spacer(),
               _Dots(count: total, current: _part, color: neon.magenta),
             ],
@@ -404,7 +415,7 @@ class _ExportDialogState extends State<ExportDialog> {
             children: [
               Expanded(
                 child: NeonButton(
-                  label: _part == 0 ? 'Chọn lại' : 'Phần trước',
+                  label: _part == 0 ? tr('Chọn lại') : tr('Phần trước'),
                   icon: Icons.chevron_left_rounded,
                   expand: true,
                   onPressed: _part == 0 ? () => _go(_Stage.pick) : () => _step(-1),
@@ -414,14 +425,14 @@ class _ExportDialogState extends State<ExportDialog> {
               Expanded(
                 child: last
                     ? NeonButton(
-                        label: 'Xong',
+                        label: tr('Xong'),
                         kind: NeonButtonKind.primary,
                         color: neon.cyan,
                         expand: true,
                         onPressed: () => Navigator.of(context).pop(),
                       )
                     : NeonButton(
-                        label: 'Phần tiếp',
+                        label: tr('Phần tiếp'),
                         icon: Icons.chevron_right_rounded,
                         kind: NeonButtonKind.primary,
                         color: neon.magenta,
@@ -434,9 +445,9 @@ class _ExportDialogState extends State<ExportDialog> {
         else
           RowActions(
             children: [
-              NeonButton(label: 'Chọn lại', kind: NeonButtonKind.text, onPressed: () => _go(_Stage.pick)),
+              NeonButton(label: tr('Chọn lại'), kind: NeonButtonKind.text, onPressed: () => _go(_Stage.pick)),
               NeonButton(
-                label: 'Xong',
+                label: tr('Xong'),
                 kind: NeonButtonKind.primary,
                 color: neon.cyan,
                 onPressed: () => Navigator.of(context).pop(),

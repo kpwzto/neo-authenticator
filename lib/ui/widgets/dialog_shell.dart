@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../platform.dart';
 import '../theme.dart';
 import 'neon.dart';
+import '../../l10n/l10n.dart';
 
 /// Opens a modal over a neon veil. Escape or a click outside closes it.
 Future<T?> showNeonDialog<T>(BuildContext context, WidgetBuilder builder) {
@@ -10,7 +11,7 @@ Future<T?> showNeonDialog<T>(BuildContext context, WidgetBuilder builder) {
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Đóng',
+    barrierLabel: tr('Đóng'),
     barrierColor: neon.veil,
     transitionDuration: const Duration(milliseconds: 180),
     pageBuilder: (context, _, _) => builder(context),
@@ -30,7 +31,7 @@ class DialogShell extends StatelessWidget {
     required this.title,
     required this.child,
     this.subtitle,
-    this.eyebrow = 'Bản sao',
+    this.eyebrow,
     this.color,
     this.width = 520,
     this.onClose,
@@ -38,7 +39,7 @@ class DialogShell extends StatelessWidget {
 
   final String title;
   final String? subtitle;
-  final String eyebrow;
+  final String? eyebrow;
   final Widget child;
   final Color? color;
   final double width;
@@ -91,7 +92,7 @@ class DialogShell extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Eyebrow(eyebrow, color: tone),
+                              Eyebrow(eyebrow ?? tr('Bản sao'), color: tone),
                               const SizedBox(height: 8),
                               Text(
                                 title,
@@ -109,7 +110,7 @@ class DialogShell extends StatelessWidget {
                           ),
                         ),
                         NeonButton(
-                          label: 'Đóng',
+                          label: tr('Đóng'),
                           kind: NeonButtonKind.text,
                           onPressed: onClose ?? () => Navigator.of(context).maybePop(),
                         ),

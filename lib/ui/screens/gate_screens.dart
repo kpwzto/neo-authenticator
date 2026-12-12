@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../theme.dart';
 import '../widgets/dialog_shell.dart';
 import '../widgets/neon.dart';
+import '../../l10n/l10n.dart';
 
 class BootScreen extends StatelessWidget {
   const BootScreen({super.key});
@@ -19,7 +20,7 @@ class BootScreen extends StatelessWidget {
         children: [
           const Brand(size: 34),
           const Gap(18),
-          Text('Đang mở két…', style: TextStyle(color: neon.inkDim, letterSpacing: 1.2)),
+          Text(tr('Đang mở két…'), style: TextStyle(color: neon.inkDim, letterSpacing: 1.2)),
         ],
       ),
     );
@@ -34,7 +35,7 @@ class BootErrorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final neon = context.neon;
     final error = controller.bootError ?? '';
-    final unreadable = error.contains('Không giải mã được két');
+    final unreadable = error == tr('Không giải mã được két. Khóa hệ thống có thể đã đổi.');
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
@@ -49,7 +50,7 @@ class BootErrorScreen extends StatelessWidget {
               const Align(alignment: Alignment.centerLeft, child: Brand(size: 22)),
               const Gap(20),
               Text(
-                unreadable ? 'Không mở được két' : 'Không khởi động được',
+                unreadable ? tr('Không mở được két') : tr('Không khởi động được'),
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontSize: 28,
@@ -62,17 +63,18 @@ class BootErrorScreen extends StatelessWidget {
               HintText(error, error: true),
               if (unreadable) ...[
                 const Gap(10),
-                const HintText(
-                  'Khóa trên máy không khớp với két này. Bấm tạo két mới để dùng tiếp. '
-                  'Két cũ được đổi tên và giữ trong thư mục dữ liệu của ứng dụng.',
+                HintText(
+                  tr(
+                    'Khóa trên máy không khớp với két này. Bấm tạo két mới để dùng tiếp. Két cũ được đổi tên và giữ trong thư mục dữ liệu của ứng dụng.',
+                  ),
                 ),
               ],
               const Gap(20),
               RowActions(
                 children: [
-                  NeonButton(label: 'Thử lại', onPressed: controller.boot),
+                  NeonButton(label: tr('Thử lại'), onPressed: controller.boot),
                   if (unreadable)
-                    NeonButton(label: 'Tạo két mới', kind: NeonButtonKind.danger, onPressed: controller.resetVault),
+                    NeonButton(label: tr('Tạo két mới'), kind: NeonButtonKind.danger, onPressed: controller.resetVault),
                 ],
               ),
             ],
@@ -150,7 +152,7 @@ class _LockScreenState extends State<LockScreen> {
                 const Center(child: Brand(size: 22)),
                 const Gap(18),
                 Text(
-                  'Két đang khóa',
+                  tr('Két đang khóa'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: displayFont,
@@ -162,10 +164,10 @@ class _LockScreenState extends State<LockScreen> {
                   ),
                 ),
                 const Gap(6),
-                const HintText('Nhập mật khẩu để xem mã xác thực.', center: true),
+                HintText(tr('Nhập mật khẩu để xem mã xác thực.'), center: true),
                 const Gap(20),
                 NeonField(
-                  label: 'Mật khẩu',
+                  label: tr('Mật khẩu'),
                   controller: _passphrase,
                   obscure: true,
                   autofocus: true,
@@ -176,7 +178,7 @@ class _LockScreenState extends State<LockScreen> {
                 if (_error != null) ...[const Gap(10), HintText(_error!, error: true)],
                 const Gap(18),
                 NeonButton(
-                  label: _busy ? 'Đang mở…' : 'Mở két',
+                  label: _busy ? tr('Đang mở…') : tr('Mở két'),
                   kind: NeonButtonKind.primary,
                   color: neon.magenta,
                   expand: true,
@@ -347,7 +349,7 @@ class _AppLockBodyState extends State<_AppLockBody> with WidgetsBindingObserver 
                       const Center(child: Brand(size: 22)),
                       const Gap(18),
                       Text(
-                        'Ứng dụng đang khóa',
+                        tr('Ứng dụng đang khóa'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: displayFont,
@@ -361,16 +363,16 @@ class _AppLockBodyState extends State<_AppLockBody> with WidgetsBindingObserver 
                       const Gap(6),
                       HintText(
                         _usePassphrase
-                            ? 'Nhập mật khẩu két để mở.'
+                            ? tr('Nhập mật khẩu két để mở.')
                             : info?.method == DeviceAuthMethod.passcode
-                            ? 'Dùng mã khóa của máy để xem mã xác thực.'
-                            : 'Dùng $label hoặc mã khóa của máy để xem mã xác thực.',
+                            ? tr('Dùng mã khóa của máy để xem mã xác thực.')
+                            : tr('Dùng {0} hoặc mã khóa của máy để xem mã xác thực.', [label]),
                         center: true,
                       ),
                       const Gap(20),
                       if (_usePassphrase) ...[
                         NeonField(
-                          label: 'Mật khẩu két',
+                          label: tr('Mật khẩu két'),
                           controller: _passphrase,
                           obscure: true,
                           autofocus: true,
@@ -383,14 +385,14 @@ class _AppLockBodyState extends State<_AppLockBody> with WidgetsBindingObserver 
                       if (_error != null) ...[HintText(_error!, error: true, center: true), const Gap(14)],
                       if (_usePassphrase)
                         NeonButton(
-                          label: _busy ? 'Đang mở…' : 'Mở khóa',
+                          label: _busy ? tr('Đang mở…') : tr('Mở khóa'),
                           kind: NeonButtonKind.primary,
                           expand: true,
                           onPressed: _busy || _passphrase.text.isEmpty ? null : _submitPassphrase,
                         )
                       else
                         NeonButton(
-                          label: _busy ? 'Đang chờ xác thực…' : 'Mở khóa bằng $label',
+                          label: _busy ? tr('Đang chờ xác thực…') : tr('Mở khóa bằng {0}', [label]),
                           kind: NeonButtonKind.primary,
                           icon: icon,
                           expand: true,
@@ -399,7 +401,7 @@ class _AppLockBodyState extends State<_AppLockBody> with WidgetsBindingObserver 
                       if (c.hasPassphrase) ...[
                         const Gap(10),
                         NeonButton(
-                          label: _usePassphrase ? 'Dùng $label' : 'Dùng mật khẩu két',
+                          label: _usePassphrase ? tr('Dùng {0}', [label]) : tr('Dùng mật khẩu két'),
                           expand: true,
                           onPressed: _busy
                               ? null

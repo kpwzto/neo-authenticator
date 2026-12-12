@@ -9,6 +9,7 @@ import 'crypto/aes_gcm.dart';
 import 'crypto/file_mode.dart';
 import 'crypto/pbkdf2.dart';
 import 'otp.dart' show AppError;
+import '../l10n/l10n.dart';
 
 /// The encrypted vault on disk.
 ///
@@ -25,7 +26,7 @@ final _magic = ascii.encode('MRD1');
 String _secretStoreName() => Platform.isWindows
     ? 'Credential Manager'
     : Platform.isAndroid
-    ? 'kho khóa Android Keystore'
+    ? tr('kho khóa Android Keystore')
     : 'Keychain';
 
 /// The OS secret store (Keychain on macOS/iOS, Credential Manager on Windows, Keystore on Android).
@@ -97,7 +98,7 @@ class VaultStore {
     try {
       if (!await directory.exists()) await directory.create(recursive: true);
     } catch (_) {
-      throw const AppError('Không tạo được thư mục dữ liệu.');
+      throw AppError(tr('Không tạo được thư mục dữ liệu.'));
     }
     return directory;
   }
@@ -112,7 +113,7 @@ class VaultStore {
     try {
       return base64.decode(value.trim());
     } catch (_) {
-      throw const AppError('Dữ liệu mã hóa không hợp lệ.');
+      throw AppError(tr('Dữ liệu mã hóa không hợp lệ.'));
     }
   }
 
@@ -123,13 +124,13 @@ class VaultStore {
     try {
       text = await file.readAsString();
     } catch (_) {
-      throw const AppError('Không đọc được cấu hình két.');
+      throw AppError(tr('Không đọc được cấu hình két.'));
     }
     Object? json;
     try {
       json = jsonDecode(text);
     } catch (_) {
-      throw const AppError('Tệp cấu hình két bị hỏng.');
+      throw AppError(tr('Tệp cấu hình két bị hỏng.'));
     }
     if (json is! Map ||
         json['iterations'] is! int ||
@@ -137,11 +138,11 @@ class VaultStore {
         json['nonce'] is! String ||
         json['wrapped_key'] is! String ||
         json['version'] is! int) {
-      throw const AppError('Tệp cấu hình két bị hỏng.');
+      throw AppError(tr('Tệp cấu hình két bị hỏng.'));
     }
     final iterations = json['iterations'] as int;
     if (json['version'] != 1 || iterations < 100000 || iterations > 2000000) {
-      throw const AppError('Tệp cấu hình két không hợp lệ.');
+      throw AppError(tr('Tệp cấu hình két không hợp lệ.'));
     }
     return _Meta(
       iterations: iterations,
@@ -160,7 +161,7 @@ class VaultStore {
     try {
       stored = await keyring.read();
     } on KeyringError catch (error) {
-      throw AppError('Không mở được ${_secretStoreName()}: ${error.detail}');
+      throw AppError(tr('Không mở được {0}: {1}', [_secretStoreName(), error.detail]));
     }
     if (stored == null) return null;
     try {
@@ -180,9 +181,9 @@ class VaultStore {
     try {
       bytes = await file.readAsBytes();
     } catch (_) {
-      throw const AppError('Không đọc được khóa két.');
+      throw AppError(tr('Không đọc được khóa két.'));
     }
-    if (bytes.length != 32) throw const AppError('Tệp khóa két không đúng định dạng.');
+    if (bytes.length != 32) throw AppError(tr('Tệp khóa két không đúng định dạng.'));
     return bytes;
   }
 
@@ -235,7 +236,7 @@ class VaultStore {
   }
 
   static void _validatePassphrase(String passphrase) {
-    if (passphrase.runes.length < 8) throw const AppError('Mật khẩu cần ít nhất 8 ký tự.');
+    if (passphrase.runes.length < 8) throw AppError(tr('Mật khẩu cần ít nhất 8 ký tự.'));
   }
 
   static Future<_Meta> _wrapKey(Uint8List key, String passphrase, int iterations) async {
@@ -259,17 +260,17 @@ class VaultStore {
     final salt = _b64(meta.salt);
     final nonce = _b64(meta.nonce);
     final wrapped = _b64(meta.wrappedKey);
-    if (nonce.length != 12) throw const AppError('Tệp cấu hình két bị hỏng.');
+    if (nonce.length != 12) throw AppError(tr('Tệp cấu hình két bị hỏng.'));
     final derived = await pbkdf2Sha256(utf8.encode(passphrase), salt, meta.iterations);
     Uint8List plain;
     try {
       plain = aesGcmDecrypt(derived, nonce, wrapped);
     } on AuthenticationFailed {
-      throw const AppError('Mật khẩu không đúng.');
+      throw AppError(tr('Mật khẩu không đúng.'));
     } finally {
       zeroize(derived);
     }
-    if (plain.length != 32) throw const AppError('Tệp cấu hình két bị hỏng.');
+    if (plain.length != 32) throw AppError(tr('Tệp cấu hình két bị hỏng.'));
     return plain;
   }
 
@@ -281,12 +282,12 @@ class VaultStore {
 
   static Uint8List _openSealed(Uint8List key, Uint8List blob) {
     if (blob.length < 4 + 12 + 16 || !bytesEqual(blob.sublist(0, 4), _magic)) {
-      throw const AppError('Dữ liệu két bị hỏng.');
+      throw AppError(tr('Dữ liệu két bị hỏng.'));
     }
     try {
       return aesGcmDecrypt(key, Uint8List.sublistView(blob, 4, 16), Uint8List.sublistView(blob, 16));
     } on AuthenticationFailed {
-      throw const AppError('Không giải mã được két. Khóa hệ thống có thể đã đổi.');
+      throw AppError(tr('Không giải mã được két. Khóa hệ thống có thể đã đổi.'));
     }
   }
 
@@ -306,13 +307,13 @@ class VaultStore {
       await tmp.writeAsBytes(bytes, flush: true);
       await tmp.rename(file.path);
     } catch (_) {
-      throw const AppError('Không ghi được dữ liệu két.');
+      throw AppError(tr('Không ghi được dữ liệu két.'));
     }
   }
 
   Future<Uint8List> _ensureKey() async {
     final metaExists = await (await _metaFile()).exists();
-    if (metaExists && _key == null) throw const AppError('Két đang khóa.');
+    if (metaExists && _key == null) throw AppError(tr('Két đang khóa.'));
 
     final vaultFile = await _vaultFile();
     Uint8List? blob;
@@ -320,7 +321,7 @@ class VaultStore {
       try {
         blob = await vaultFile.readAsBytes();
       } catch (_) {
-        throw const AppError('Không đọc được két.');
+        throw AppError(tr('Không đọc được két.'));
       }
     }
 
@@ -365,13 +366,13 @@ class VaultStore {
       _rememberKey(fromKeyring);
       return fromKeyring;
     }
-    throw const AppError('Không giải mã được két. Khóa hệ thống có thể đã đổi.');
+    throw AppError(tr('Không giải mã được két. Khóa hệ thống có thể đã đổi.'));
   }
 
   void _checkRetry() {
     final until = _retryAt;
     if (until != null && DateTime.now().isBefore(until)) {
-      throw const AppError('Thử lại sau vài giây.');
+      throw AppError(tr('Thử lại sau vài giây.'));
     }
   }
 
@@ -393,22 +394,22 @@ class VaultStore {
     try {
       blob = await file.readAsBytes();
     } catch (_) {
-      throw const AppError('Không đọc được két.');
+      throw AppError(tr('Không đọc được két.'));
     }
     final plain = _openSealed(key, blob);
     try {
       return utf8.decode(plain);
     } catch (_) {
-      throw const AppError('Dữ liệu két bị hỏng.');
+      throw AppError(tr('Dữ liệu két bị hỏng.'));
     }
   });
 
   Future<void> save(String payload) => _locked(() async {
-    if (payload.length > 2000000) throw const AppError('Dữ liệu két quá lớn.');
+    if (payload.length > 2000000) throw AppError(tr('Dữ liệu két quá lớn.'));
     try {
       jsonDecode(payload);
     } catch (_) {
-      throw const AppError('Dữ liệu két không hợp lệ.');
+      throw AppError(tr('Dữ liệu két không hợp lệ.'));
     }
     final key = await _ensureKey();
     await _atomicWrite(await _vaultFile(), _seal(key, utf8.encode(payload)));
@@ -417,7 +418,7 @@ class VaultStore {
   Future<void> unlock(String passphrase) => _locked(() async {
     _checkRetry();
     final meta = await _readMeta();
-    if (meta == null) throw const AppError('Két không dùng mật khẩu.');
+    if (meta == null) throw AppError(tr('Két không dùng mật khẩu.'));
     try {
       final key = await _unwrapKey(meta, passphrase);
       _rememberKey(key);
@@ -458,7 +459,7 @@ class VaultStore {
     final key = await _ensureKey();
     final meta = await _readMeta();
     if (meta != null) {
-      if (current == null) throw const AppError('Nhập mật khẩu hiện tại.');
+      if (current == null) throw AppError(tr('Nhập mật khẩu hiện tại.'));
       final check = await _unwrapKey(meta, current);
       zeroize(check);
     }
@@ -468,7 +469,7 @@ class VaultStore {
 
   Future<void> clearPassphrase(String current) => _locked(() async {
     final meta = await _readMeta();
-    if (meta == null) throw const AppError('Chưa đặt mật khẩu.');
+    if (meta == null) throw AppError(tr('Chưa đặt mật khẩu.'));
     final key = await _unwrapKey(meta, current);
     await _writeKeyFile(key);
     try {
@@ -479,21 +480,21 @@ class VaultStore {
       try {
         await file.delete();
       } catch (_) {
-        throw const AppError('Không gỡ được mật khẩu.');
+        throw AppError(tr('Không gỡ được mật khẩu.'));
       }
     }
     _rememberKey(key);
   });
 
   Future<String> reset() => _locked(() async {
-    if (await (await _metaFile()).exists()) throw const AppError('Két đang khóa bằng mật khẩu.');
+    if (await (await _metaFile()).exists()) throw AppError(tr('Két đang khóa bằng mật khẩu.'));
     final file = await _vaultFile();
     if (await file.exists()) {
       final stamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
       try {
         await file.rename(p.join(p.dirname(file.path), 'vault-khong-mo-duoc-$stamp.bin'));
       } catch (_) {
-        throw const AppError('Không lưu được bản két cũ.');
+        throw AppError(tr('Không lưu được bản két cũ.'));
       }
     }
     zeroize(_key);

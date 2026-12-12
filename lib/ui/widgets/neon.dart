@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 enum NeonButtonKind { primary, ghost, text, danger }
 
@@ -914,7 +915,7 @@ class ThemeSwitch extends StatelessWidget {
       value: value,
       dense: true,
       color: context.neon.violet,
-      options: const [(ThemeChoice.light, 'Sáng'), (ThemeChoice.dark, 'Tối'), (ThemeChoice.system, 'Hệ thống')],
+      options: [(ThemeChoice.light, tr('Sáng')), (ThemeChoice.dark, tr('Tối')), (ThemeChoice.system, tr('Hệ thống'))],
       onChanged: onChanged,
     );
   }
@@ -935,7 +936,7 @@ class SkinPicker extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _SkinTile(skin: Skin.glass, label: 'Kính mờ', selected: value == Skin.glass, onTap: onChanged),
+          child: _SkinTile(skin: Skin.glass, label: tr('Kính mờ'), selected: value == Skin.glass, onTap: onChanged),
         ),
       ],
     );
@@ -956,7 +957,7 @@ class _SkinTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Giao diện $label',
+      label: tr('Giao diện {0}', [label]),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(

@@ -9,6 +9,7 @@ import '../../core/otp.dart';
 import '../theme.dart';
 import 'dialog_shell.dart';
 import 'neon.dart';
+import '../../l10n/l10n.dart';
 
 List<String> _splitCode(String code) {
   if (code.length <= 4) return [code];
@@ -151,7 +152,7 @@ class _AccountCardState extends State<AccountCard> {
                       ],
                       Flexible(
                         child: Text(
-                          (account.issuer.isEmpty ? 'Tài khoản' : account.issuer).toUpperCase(),
+                          (account.issuer.isEmpty ? tr('Tài khoản') : account.issuer).toUpperCase(),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: tone,
@@ -183,22 +184,22 @@ class _AccountCardState extends State<AccountCard> {
                 if (account.type == OtpType.totp)
                   _Meter(left: left, fraction: 1 - elapsedFraction(account.period, widget.now), color: codeTone)
                 else
-                  NeonButton(label: 'Mã kế', small: true, onPressed: widget.onIncrement, color: tone),
+                  NeonButton(label: tr('Mã kế'), small: true, onPressed: widget.onIncrement, color: tone),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     NeonButton(
-                      label: account.isPinned ? 'Bỏ ghim' : 'Ghim',
+                      label: account.isPinned ? tr('Bỏ ghim') : tr('Ghim'),
                       kind: NeonButtonKind.text,
                       color: neon.amber,
                       onPressed: widget.onTogglePin,
                     ),
                     const SizedBox(width: 8),
-                    NeonButton(label: 'Sửa', kind: NeonButtonKind.text, color: neon.cyan, onPressed: widget.onEdit),
+                    NeonButton(label: tr('Sửa'), kind: NeonButtonKind.text, color: neon.cyan, onPressed: widget.onEdit),
                     const SizedBox(width: 8),
                     NeonButton(
-                      label: _confirming ? 'Xác nhận xóa' : 'Xóa',
+                      label: _confirming ? tr('Xác nhận xóa') : tr('Xóa'),
                       kind: NeonButtonKind.text,
                       color: neon.danger,
                       onPressed: () {
@@ -237,7 +238,7 @@ class _AccountCardState extends State<AccountCard> {
     return Semantics(
       button: true,
       label: '${account.issuer.isEmpty ? 'Tài khoản' : account.issuer} ${account.label}',
-      hint: hidden ? 'Chạm để hiện mã' : 'Chạm để chép mã',
+      hint: hidden ? tr('Chạm để hiện mã') : tr('Chạm để chép mã'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onCode,
@@ -278,7 +279,7 @@ class _AccountCardState extends State<AccountCard> {
                         ],
                         Flexible(
                           child: Text(
-                            (account.issuer.isEmpty ? 'Tài khoản' : account.issuer).toUpperCase(),
+                            (account.issuer.isEmpty ? tr('Tài khoản') : account.issuer).toUpperCase(),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: tone,
@@ -326,10 +327,10 @@ class _AccountCardState extends State<AccountCard> {
                       width: 54,
                     )
                   else
-                    NeonButton(label: 'Mã kế', small: true, onPressed: widget.onIncrement, color: tone),
+                    NeonButton(label: tr('Mã kế'), small: true, onPressed: widget.onIncrement, color: tone),
                   const SizedBox(height: 6),
                   IconButton(
-                    tooltip: 'Tùy chọn',
+                    tooltip: tr('Tùy chọn'),
                     onPressed: () => _showActions(context, account),
                     icon: Icon(Icons.more_horiz_rounded, color: neon.inkSoft),
                     visualDensity: VisualDensity.compact,
@@ -400,29 +401,30 @@ class _ActionSheetState extends State<_ActionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Eyebrow(account.issuer.isEmpty ? 'Tài khoản' : account.issuer, color: tone),
+            Eyebrow(account.issuer.isEmpty ? tr('Tài khoản') : account.issuer, color: tone),
             const Gap(6),
             Text(
-              account.label.isEmpty ? 'Không tên' : account.label,
+              account.label.isEmpty ? tr('Không tên') : account.label,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontFamily: displayFont, fontSize: 22, fontWeight: FontWeight.w700, color: neon.ink),
             ),
             const Gap(16),
             if (_confirming) ...[
-              const HintText(
-                'Xóa tài khoản này khỏi két? Mã sẽ không còn trên máy này và các máy đồng bộ cùng Google Drive. '
-                'Hãy chắc rằng bạn đã tắt xác thực hai lớp hoặc có cách đăng nhập khác.',
+              HintText(
+                tr(
+                  'Xóa tài khoản này khỏi két? Mã sẽ không còn trên máy này và các máy đồng bộ cùng Google Drive. Hãy chắc rằng bạn đã tắt xác thực hai lớp hoặc có cách đăng nhập khác.',
+                ),
               ),
               const Gap(16),
               RowActions(
                 children: [
-                  NeonButton(label: 'Giữ lại', onPressed: () => setState(() => _confirming = false)),
-                  NeonButton(label: 'Xóa', kind: NeonButtonKind.danger, onPressed: widget.onDelete),
+                  NeonButton(label: tr('Giữ lại'), onPressed: () => setState(() => _confirming = false)),
+                  NeonButton(label: tr('Xóa'), kind: NeonButtonKind.danger, onPressed: widget.onDelete),
                 ],
               ),
             ] else ...[
               NeonButton(
-                label: account.isPinned ? 'Bỏ ghim' : 'Ghim lên đầu',
+                label: account.isPinned ? tr('Bỏ ghim') : tr('Ghim lên đầu'),
                 icon: Icons.push_pin_outlined,
                 color: neon.amber,
                 expand: true,
@@ -430,7 +432,7 @@ class _ActionSheetState extends State<_ActionSheet> {
               ),
               const Gap(10),
               NeonButton(
-                label: 'Sửa',
+                label: tr('Sửa'),
                 icon: Icons.edit_outlined,
                 color: neon.cyan,
                 expand: true,
@@ -438,7 +440,7 @@ class _ActionSheetState extends State<_ActionSheet> {
               ),
               const Gap(10),
               NeonButton(
-                label: 'Xóa',
+                label: tr('Xóa'),
                 icon: Icons.delete_outline_rounded,
                 kind: NeonButtonKind.danger,
                 expand: true,
@@ -492,7 +494,7 @@ class _CodeButtonState extends State<_CodeButton> {
       shadows: neon.textGlow(widget.color, radius: _hover ? 22 : 16, intensity: widget.fresh ? 1.4 : 1),
     );
     return Tooltip(
-      message: widget.hidden ? 'Hiện mã' : 'Chép mã',
+      message: widget.hidden ? tr('Hiện mã') : tr('Chép mã'),
       waitDuration: const Duration(milliseconds: 600),
       child: MouseRegion(
         cursor: widget.onTap == null ? SystemMouseCursors.basic : SystemMouseCursors.click,

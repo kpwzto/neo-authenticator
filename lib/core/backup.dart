@@ -5,13 +5,14 @@ import 'crypto/aes_gcm.dart';
 import 'crypto/pbkdf2.dart';
 import 'models.dart';
 import 'otp.dart';
+import '../l10n/l10n.dart';
 
 /// PBKDF2 rounds for backups and the Drive sync file. Files record their own
 /// count, so older files with fewer rounds still open.
 const backupIterations = 600000;
 
 Future<String> encryptBackup(String json, String password, {int iterations = backupIterations}) async {
-  if (password.length < 8) throw const AppError('Mật khẩu bản sao cần ít nhất 8 ký tự.');
+  if (password.length < 8) throw AppError(tr('Mật khẩu bản sao cần ít nhất 8 ký tự.'));
   final salt = randomBytes(16);
   final iv = randomBytes(12);
   final key = await pbkdf2Sha256(utf8.encode(password), salt, iterations);
@@ -32,7 +33,7 @@ Future<String> encryptBackup(String json, String password, {int iterations = bac
   }
 }
 
-const _notBackup = AppError('Tệp không phải bản sao Authenticator.');
+AppError get _notBackup => AppError(tr('Tệp không phải bản sao Authenticator.'));
 
 Future<String> decryptBackup(String raw, String password) async {
   Object? parsed;
@@ -46,7 +47,7 @@ Future<String> decryptBackup(String raw, String password) async {
   }
   final iterations = parsed['iterations'];
   if (iterations is! int || iterations < 100000 || iterations > 2000000) {
-    throw const AppError('Bản sao dùng thông số không hợp lệ.');
+    throw AppError(tr('Bản sao dùng thông số không hợp lệ.'));
   }
   Uint8List? key;
   try {
@@ -57,7 +58,7 @@ Future<String> decryptBackup(String raw, String password) async {
     final plain = aesGcmDecrypt(key, iv, data);
     return utf8.decode(plain);
   } catch (_) {
-    throw const AppError('Mật khẩu không đúng hoặc tệp đã hỏng.');
+    throw AppError(tr('Mật khẩu không đúng hoặc tệp đã hỏng.'));
   } finally {
     zeroize(key);
   }

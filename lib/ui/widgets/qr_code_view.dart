@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zxing2/qrcode.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// A QR code on a white card with a neon rim. Dark modules on white with a
 /// quiet zone, so any camera app (Google Authenticator too) can read it.
@@ -42,7 +43,7 @@ class _QrCodeViewState extends State<QrCodeView> {
           aspectRatio: 1,
           child: Semantics(
             image: true,
-            label: 'Mã QR',
+            label: tr('Mã QR'),
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(

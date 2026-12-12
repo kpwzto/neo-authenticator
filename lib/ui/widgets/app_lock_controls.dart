@@ -5,6 +5,7 @@ import '../../core/models.dart';
 import '../theme.dart';
 import 'dialog_shell.dart';
 import 'neon.dart';
+import '../../l10n/l10n.dart';
 
 /// "Khóa ứng dụng bằng Face ID" switch and the relock delay.
 class AppLockControls extends StatefulWidget {
@@ -49,25 +50,25 @@ class _AppLockControlsState extends State<AppLockControls> {
       builder: (context, _) {
         final settings = c.vault?.settings ?? const Settings();
         final info = c.deviceAuthInfo;
-        final label = info == null || !info.available ? 'Face ID / vân tay' : info.label;
+        final label = info == null || !info.available ? tr('Face ID / vân tay') : info.label;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NeonSwitch(value: settings.appLock, onChanged: _toggle, label: 'Khóa ứng dụng bằng $label'),
+            NeonSwitch(value: settings.appLock, onChanged: _toggle, label: tr('Khóa ứng dụng bằng {0}', [label])),
             if (info != null && !info.available && !settings.appLock)
-              const HintText('Máy chưa đặt mã khóa màn hình nên chưa bật được.')
+              HintText(tr('Máy chưa đặt mã khóa màn hình nên chưa bật được.'))
             else if (!settings.appLock)
-              HintText('Mở ứng dụng phải qua $label hoặc mã khóa máy.'),
+              HintText(tr('Mở ứng dụng phải qua {0} hoặc mã khóa máy.', [label])),
             if (_error != null) ...[const Gap(4), HintText(_error!, error: true)],
             if (settings.appLock) ...[
               const Gap(6),
-              Text('Khóa lại khi rời ứng dụng', style: TextStyle(color: neon.inkDim, fontSize: 12)),
+              Text(tr('Khóa lại khi rời ứng dụng'), style: TextStyle(color: neon.inkDim, fontSize: 12)),
               const Gap(6),
               NeonSegmented<int>(
                 value: settings.lockAfter,
                 dense: true,
                 color: neon.amber,
-                options: const [(0, 'Ngay'), (60, 'Sau 1 phút'), (300, 'Sau 5 phút')],
+                options: [(0, tr('Ngay')), (60, tr('Sau 1 phút')), (300, tr('Sau 5 phút'))],
                 onChanged: c.setLockAfter,
               ),
             ],

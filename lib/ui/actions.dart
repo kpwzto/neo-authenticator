@@ -11,6 +11,7 @@ import 'dialogs/secret_dialogs.dart';
 import 'dialogs/sync_dialog.dart';
 import 'screens/scan_screen.dart';
 import 'widgets/dialog_shell.dart';
+import '../l10n/l10n.dart';
 
 /// The dialogs every layout opens, in one place so desktop and mobile behave alike.
 class AppActions {
@@ -28,7 +29,7 @@ class AppActions {
         clock: c.clock,
         hasPassphrase: c.hasPassphrase,
         verifyPassphrase: c.verifyPassphrase,
-        confirmOwner: () => c.confirmOwner('Xác nhận để hiện khóa bí mật'),
+        confirmOwner: () => c.confirmOwner(tr('Xác nhận để hiện khóa bí mật')),
         onSubmit: (drafts) {
           if (editing != null) {
             if (drafts.isEmpty) return false;
@@ -47,7 +48,7 @@ class AppActions {
             accounts: controller.vault?.accounts ?? const [],
             hasPassphrase: controller.hasPassphrase,
             verifyPassphrase: controller.verifyPassphrase,
-            confirmOwner: () => controller.confirmOwner('Xác nhận để hiện mã QR chứa khóa bí mật'),
+            confirmOwner: () => controller.confirmOwner(tr('Xác nhận để hiện mã QR chứa khóa bí mật')),
           )
         : ImportDialog(onImport: controller.addDrafts),
   );
@@ -101,12 +102,14 @@ class AppActions {
     if (!context.mounted) return;
     if (payloads.isEmpty) {
       controller.notify(
-        files.length == 1 ? 'Không tìm thấy mã QR trong ảnh.' : 'Không tìm thấy mã QR trong ${files.length} ảnh.',
+        files.length == 1
+            ? tr('Không tìm thấy mã QR trong ảnh.')
+            : tr('Không tìm thấy mã QR trong {0} ảnh.', [files.length]),
       );
       return;
     }
     if (payloads.length < files.length) {
-      controller.notify('Bỏ qua ${files.length - payloads.length} ảnh không có mã QR.');
+      controller.notify(tr('Bỏ qua {0} ảnh không có mã QR.', [files.length - payloads.length]));
     }
     await addPayloads(context, payloads);
   }

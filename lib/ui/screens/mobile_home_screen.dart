@@ -11,6 +11,7 @@ import '../widgets/dialog_shell.dart';
 import '../widgets/neon.dart';
 import 'home_screen.dart' show NeonToast, SearchBox, sortAccounts;
 import 'settings_screen.dart';
+import '../../l10n/l10n.dart';
 
 /// Phone layout: the codes take the whole screen, settings live behind the
 /// gear, and the floating button opens the camera for a quick add.
@@ -102,10 +103,10 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Eyebrow('Trong két', color: neon.cyan),
+                Eyebrow(tr('Trong két'), color: neon.cyan),
                 const Gap(6),
                 Text(
-                  count == 0 ? 'Chưa có mã' : '$count tài khoản',
+                  count == 0 ? tr('Chưa có mã') : tr('{0} tài khoản', [count]),
                   style: TextStyle(
                     fontFamily: displayFont,
                     fontSize: 30,
@@ -136,11 +137,16 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           if (c.canLockNow)
             _HeaderButton(
               icon: Icons.lock_outline_rounded,
-              tooltip: c.hasPassphrase ? 'Khóa két' : 'Khóa ứng dụng',
+              tooltip: c.hasPassphrase ? tr('Khóa két') : tr('Khóa ứng dụng'),
               color: neon.amber,
               onPressed: c.lockNow,
             ),
-          _HeaderButton(icon: Icons.settings_rounded, tooltip: 'Cài đặt', color: neon.cyan, onPressed: _openSettings),
+          _HeaderButton(
+            icon: Icons.settings_rounded,
+            tooltip: tr('Cài đặt'),
+            color: neon.cyan,
+            onPressed: _openSettings,
+          ),
         ],
       ),
     );
@@ -160,10 +166,10 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Eyebrow('Két trống', color: neon.magenta),
+                Eyebrow(tr('Két trống'), color: neon.magenta),
                 const Gap(10),
                 Text(
-                  'Thêm mã đầu tiên.',
+                  tr('Thêm mã đầu tiên.'),
                   style: TextStyle(
                     fontFamily: displayFont,
                     fontSize: 26,
@@ -174,12 +180,15 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                 ),
                 const Gap(8),
                 HintText(
-                  'Quét mã QR trên trang bật xác thực hai lớp, chọn ảnh chụp mã, hoặc nhập khóa bí mật. '
-                  '${vault.settings.sync != null ? 'Dữ liệu được mã hóa trước khi đồng bộ lên Google Drive.' : 'Dữ liệu được mã hóa và không rời khỏi máy.'}',
+                  tr('Quét mã QR trên trang bật xác thực hai lớp, chọn ảnh chụp mã, hoặc nhập khóa bí mật. {0}', [
+                    vault.settings.sync != null
+                        ? tr('Dữ liệu được mã hóa trước khi đồng bộ lên Google Drive.')
+                        : tr('Dữ liệu được mã hóa và không rời khỏi máy.'),
+                  ]),
                 ),
                 const Gap(20),
                 NeonButton(
-                  label: 'Quét mã QR',
+                  label: tr('Quét mã QR'),
                   icon: Icons.qr_code_scanner_rounded,
                   kind: NeonButtonKind.primary,
                   expand: true,
@@ -187,7 +196,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                 ),
                 const Gap(10),
                 NeonButton(
-                  label: 'Nhập tay hoặc dán liên kết',
+                  label: tr('Nhập tay hoặc dán liên kết'),
                   expand: true,
                   onPressed: () => _actions.openAccount(context),
                 ),
@@ -220,7 +229,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Không có tài khoản khớp.',
+                    tr('Không có tài khoản khớp.'),
                     style: TextStyle(
                       fontFamily: displayFont,
                       fontSize: 20,
@@ -229,7 +238,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                     ),
                   ),
                   const Gap(6),
-                  const HintText('Thử tên nhà phát hành hoặc địa chỉ tài khoản.'),
+                  HintText(tr('Thử tên nhà phát hành hoặc địa chỉ tài khoản.')),
                 ],
               ),
             );
@@ -316,9 +325,9 @@ class _ScanFabState extends State<_ScanFab> {
     final neon = context.neon;
     return Semantics(
       button: true,
-      label: 'Quét mã QR để thêm tài khoản',
+      label: tr('Quét mã QR để thêm tài khoản'),
       child: Tooltip(
-        message: 'Quét mã QR',
+        message: tr('Quét mã QR'),
         child: GestureDetector(
           onTapDown: (_) => setState(() => _down = true),
           onTapCancel: () => setState(() => _down = false),
