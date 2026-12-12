@@ -140,6 +140,6 @@ Windows: khóa két lưu bằng DPAPI (flutter_secure_storage). Quét camera có
 
 - Mã gói / bundle id: `io.github.kpwzto.neoauthenticator` trên Android, iOS và macOS.
 - iOS: vòng đời UIScene (xem `ios/Runner/AppDelegate.swift`), tối thiểu iOS 15.0, bản Simulator chỉ arm64. Keychain cần entitlement `keychain-access-groups`, nên luôn dựng có ký (Simulator ký ad-hoc là đủ; máy thật cần Team).
-- Android: compileSdk / targetSdk 36, minSdk 23, NDK 27.0.12077973 (Gradle tự tải nếu thiếu), Gradle 8.12 trên JDK 17–21 (xem phần Dựng).
+- Android: compileSdk / targetSdk 36, minSdk 24, NDK 27.0.12077973 (Gradle tự tải nếu thiếu), Gradle 8.12 trên JDK 17–21 (xem phần Dựng).
 - Bản release chỉ dựng cho kiến trúc của máy đang dựng.
 - Phát hành Google Play: hình, mô tả và các bước Play Console nằm trong `store/` (xem `store/play-console.md`). Chính sách quyền riêng tư: https://kpwzto.github.io/neo-authenticator/privacy-policy.html
